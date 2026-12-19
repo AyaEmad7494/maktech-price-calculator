@@ -1,0 +1,269 @@
+(function () {
+  'use strict';
+
+  var MAX_QTY = 99999;
+  var TIER_BASE = 'السعر العادي';
+  var HINTS = {
+    empty: 'اكتب عدد العبوات.',
+    fraction: 'اكتب عدد صحيح من غير كسور.',
+    min: 'أقل عدد عبوة واحدة.',
+    max: 'أقصى عدد في الحاسبة 99999 عبوة.',
+    other: 'اكتب أرقام بس.'
+  };
+
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('calc-form'), select = $('product'), qty = $('qty'), plus = $('plus'), minus = $('minus');
+  var weight = $('weight'), hint = $('qty-hint'), qtyBox = qty.parentNode, resetBtn = $('reset-btn');
+  var result = $('result'), rCtx = $('r-ctx'), rUnit = $('r-unit'), rTier = $('r-tier'), rSave = $('r-save'), rTotal = $('r-total');
+  var announcer = $('announce');
+
+  // ---------- catalogue (public fields only: name, bottle price, ladder percentages) ----------
+  // Prices as BigInt piastres, percentages as BigInt per-mille, so every result is exact.
+  var products = [];
+  try {
+    var raw = JSON.parse($('catalogue').textContent);
+    products = raw.map(function (p) {
+      var base = Math.round(p.bottle * 100);
+      if (typeof p.name !== 'string' || !(base > 0)) throw new Error('bad');
+      var ladder = null;
+      if (p.ladder) {
+        var last = 1, lastPm = 0;
+        var points = p.ladder.points.map(function (s) {
+          var pm = Math.round(s.pct * 10);
+          if (!(s.from > last) || !(pm > lastPm) || pm >= 1000) throw new Error('bad');
+          last = s.from; lastPm = pm;
+          return { from: BigInt(s.from), pm: BigInt(pm) };
+        });
+        var cap = Math.round(p.ladder.max * 10);
+        if (!points.length || !(cap > 0) || cap >= 1000) throw new Error('bad');
+        ladder = { points: points, cap: BigInt(cap) };
+      }
+      return { name: p.name, base: BigInt(base), ladder: ladder };
+    });
+  } catch (e) { products = []; }
+
+  if (!products.length) {
+    form.querySelectorAll('input,select,button').forEach(function (el) { el.disabled = true; });
+    result.classList.add('is-stale');
+    rCtx.textContent = 'الحاسبة مش متاحة دلوقتي، كلّمنا وهنبعتلك السعر.';
+    [rUnit, rTier, rSave, rTotal].forEach(function (el) { el.textContent = '—'; });
+    return;
+  }
+
+  // ---------- product hint + tips (customer copy, shipped separately from prices) ----------
+  var copyByName = {};
+  try {
+    JSON.parse($('product-copy').textContent).forEach(function (c) {
+      if (c && typeof c.name === 'string') copyByName[c.name] = { hint: typeof c.hint === 'string' ? c.hint : '', tips: Array.isArray(c.tips) ? c.tips.filter(function (t) { return typeof t === 'string' && t; }) : [] };
+    });
+  } catch (e) { copyByName = {}; }
+  var productField = $('product-field');
+
+  // Wrap Latin runs (Vat, UV, Post-Curing, A2…) so they read cleanly inside Arabic text.
+  function fillMixed(el, text) {
+    var re = /[A-Za-z][A-Za-z0-9&\-]*(?:\s+[A-Za-z][A-Za-z0-9&\-]*)*/g, last = 0, m;
+    while ((m = re.exec(text))) {
+      if (m.index > last) el.appendChild(document.createTextNode(text.slice(last, m.index)));
+      var b = document.createElement('bdi'); b.lang = 'en'; b.textContent = m[0]; el.appendChild(b);
+      last = m.index + m[0].length;
+    }
+    if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
+  }
+  // Only what exists is rendered: no hint → no hint element; no tips → no list.
+  function renderCopy(product) {
+    ['product-hint', 'product-tips'].forEach(function (id) { var old = $(id); if (old) old.parentNode.removeChild(old); });
+    var c = copyByName[product.name] || { hint: '', tips: [] };
+    var described = [];
+    if (c.hint) {
+      var p = document.createElement('p'); p.className = 'product-hint'; p.id = 'product-hint';
+      fillMixed(p, c.hint); productField.appendChild(p); described.push('product-hint');
+    }
+    if (c.tips.length) {
+      var ul = document.createElement('ul'); ul.className = 'product-tips'; ul.id = 'product-tips';
+      c.tips.forEach(function (t) { var li = document.createElement('li'); fillMixed(li, t); ul.appendChild(li); });
+      productField.appendChild(ul); described.push('product-tips');
+    }
+    if (described.length) select.setAttribute('aria-describedby', described.join(' ')); else select.removeAttribute('aria-describedby');
+  }
+
+  products.forEach(function (p, i) {
+    var o = document.createElement('option');
+    o.value = String(i);
+    o.textContent = p.name;
+    o.lang = 'en';
+    select.appendChild(o);
+  });
+
+  // ---------- exact money formatting (integer piastres) ----------
+  function group(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  // Whole pounds show without decimals; anything with piastres shows two decimals (832.50).
+  function money(p) {
+    p = BigInt(p);
+    var whole = p / 100n, frac = Number(p % 100n);
+    return frac === 0 ? group(whole) : group(whole) + '.' + (frac < 10 ? '0' : '') + frac;
+  }
+  // Round a positive fraction num/den to the nearest integer, halves up.
+  function roundDiv(num, den) { return (2n * num + den) / (2n * den); }
+  // Spoken Egyptian Arabic for n bottles (one bottle = half a kilo), no decimals.
+  function weightText(n) {
+    var SPOKEN = { 1: 'نص كيلو', 2: 'كيلو', 3: 'كيلو ونص', 4: 'كيلوين', 5: 'كيلوين ونص' };
+    if (SPOKEN[n]) return SPOKEN[n];
+    var whole = Math.floor(n / 2);
+    return group(whole) + ' كيلو' + (n % 2 ? ' ونص' : '');
+  }
+
+  // ---------- quantity parsing (Arabic-Indic, Persian and Western digits) ----------
+  function toWestern(s) {
+    return s.replace(/[\u0660-\u0669]/g, function (d) { return String(d.charCodeAt(0) - 0x660); })
+            .replace(/[\u06F0-\u06F9]/g, function (d) { return String(d.charCodeAt(0) - 0x6F0); });
+  }
+  function parseQty(rawValue) {
+    var s = toWestern(String(rawValue)).replace(/^[\s\u200e\u200f]+|[\s\u200e\u200f]+$/g, '');
+    if (s === '') return { error: 'empty' };
+    if (/^\+?\d+$/.test(s)) {
+      var n = parseInt(s.replace('+', ''), 10);
+      if (n < 1) return { error: 'min' };
+      if (n > MAX_QTY) return { error: 'max' };
+      return { value: n };
+    }
+    if (/^[-\u2212]\s*\d/.test(s)) return { error: 'min' };
+    if (/^\d*[.\u066B]\d+$/.test(s)) return { error: 'fraction' };
+    if (/^\d+\/\d+$/.test(s)) return { error: 'fraction' };
+    return { error: 'other' };
+  }
+
+  // ---------- calculation ----------
+  // Discount for n bottles as an exact fraction of per-mille: { num, den }.
+  // Below the first point: 0. Between two points: linear. From the last point on: the last value.
+  // The family's stated maximum always wins over the formula.
+  function discount(ladder, n) {
+    var N = BigInt(n), pts = ladder.points, d = { num: 0n, den: 1n, seg: -1 };
+    if (N >= pts[pts.length - 1].from) d = { num: pts[pts.length - 1].pm, den: 1n, seg: pts.length - 1 };
+    else for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1];
+      if (N >= a.from && N < b.from) {
+        var span = b.from - a.from;
+        d = { num: a.pm * span + (N - a.from) * (b.pm - a.pm), den: span, seg: i };
+      }
+    }
+    if (d.num > ladder.cap * d.den) d = { num: ladder.cap, den: 1n, seg: d.seg };
+    return d;
+  }
+  function pctText(d) {
+    var pm = roundDiv(d.num, d.den); // one decimal place
+    var whole = pm / 10n, tenth = pm % 10n;
+    return String(whole) + (tenth === 0n ? '' : '.' + tenth) + '%';
+  }
+  function segText(ladder, seg) {
+    var pts = ladder.points, a = pts[seg].from;
+    return seg === pts.length - 1 ? 'شريحة ' + a + ' عبوة وأكتر' : 'شريحة ' + a + ' لـ' + pts[seg + 1].from + ' عبوة';
+  }
+
+  // total = price × n × (1 − discount/100), rounded to the nearest pound.
+  function compute(product, n) {
+    var N = BigInt(n), full = product.base * N;
+    if (!product.ladder) return { unit: product.base, total: full, save: 0n, tier: null };
+    var d = discount(product.ladder, n);
+    if (d.num === 0n) return { unit: product.base, total: full, save: 0n, tier: null };
+    var keep = 1000n * d.den - d.num, scale = 1000n * d.den;
+    var total = roundDiv(full * keep, scale * 100n) * 100n;   // whole pounds, in piastres
+    var unit = roundDiv(product.base * keep, scale);          // per bottle, to the piastre
+    return { unit: unit, total: total, save: full - total, tier: { pct: pctText(d), seg: segText(product.ladder, d.seg) } };
+  }
+  function tierString(r) { return r.tier ? 'خصم الكمية ' + r.tier.pct + ' — ' + r.tier.seg : TIER_BASE; }
+  function renderTier(r) {
+    rTier.textContent = '';
+    if (!r.tier) { rTier.textContent = TIER_BASE; return; }
+    var pct = document.createElement('bdi'); pct.dir = 'ltr'; pct.textContent = r.tier.pct;
+    rTier.appendChild(document.createTextNode('خصم الكمية '));
+    rTier.appendChild(pct);
+    rTier.appendChild(document.createTextNode(' — ' + r.tier.seg));
+  }
+
+  var announceTimer = null;
+  function announce(text, now) {
+    clearTimeout(announceTimer);
+    var say = function () { announcer.textContent = ''; setTimeout(function () { announcer.textContent = text; }, 30); };
+    if (now) say(); else announceTimer = setTimeout(say, 700);
+  }
+
+  var current = null;
+  function update(opts) {
+    opts = opts || {};
+    var product = products[select.selectedIndex] || products[0];
+    if (renderCopy.shown !== product.name) { renderCopy(product); renderCopy.shown = product.name; }
+    var q = parseQty(qty.value);
+
+    if (q.error) {
+      current = null;
+      qty.setAttribute('aria-invalid', 'true');
+      qtyBox.classList.add('is-invalid');
+      hint.textContent = HINTS[q.error];
+      hint.hidden = false;
+      weight.textContent = '';
+      result.classList.add('is-stale');
+      rCtx.textContent = 'صحّح عدد العبوات عشان نحسب السعر.';
+      [rUnit, rTier, rSave, rTotal].forEach(function (el) { el.textContent = '—'; });
+      minus.setAttribute('aria-disabled', 'false');
+      if (!opts.silent) announce(HINTS[q.error], opts.now);
+      return null;
+    }
+
+    var n = q.value, r = compute(product, n);
+    current = { n: n };
+    qty.removeAttribute('aria-invalid');
+    qtyBox.classList.remove('is-invalid');
+    hint.hidden = true;
+    hint.textContent = '';
+    weight.textContent = 'يعني ' + weightText(n);
+    result.classList.remove('is-stale');
+
+    rCtx.textContent = '';
+    var nm = document.createElement('bdi'); nm.lang = 'en'; nm.textContent = product.name;
+    var qn = document.createElement('bdi'); qn.textContent = group(n);
+    rCtx.appendChild(nm); rCtx.appendChild(document.createTextNode(' · ')); rCtx.appendChild(qn);
+    rCtx.appendChild(document.createTextNode(' عبوة'));
+
+    rUnit.textContent = money(r.unit);
+    renderTier(r);
+    rSave.textContent = money(r.save);
+    rTotal.textContent = money(r.total);
+    minus.setAttribute('aria-disabled', n <= 1 ? 'true' : 'false');
+
+    if (!opts.silent) {
+      announce(product.name + '، ' + group(n) + ' عبوة. سعر العبوة ' + money(r.unit) + ' جنيه، ' +
+        tierString(r) + '. وفّرت ' + money(r.save) + ' جنيه. الإجمالي ' + money(r.total) + ' جنيه.', opts.now);
+    }
+    return r;
+  }
+
+  function setQty(n) { qty.value = String(n); update(); }
+
+  select.addEventListener('change', function () { update(); });
+  qty.addEventListener('input', function () { update(); });
+  plus.addEventListener('click', function () { setQty(current ? Math.min(MAX_QTY, current.n + 1) : 1); });
+  minus.addEventListener('click', function () {
+    if (!current) { setQty(1); return; }
+    if (current.n <= 1) return;
+    setQty(current.n - 1);
+  });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var r = update({ now: true });
+    if (!r) { qty.focus(); return; }
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    result.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'nearest' });
+    result.focus({ preventScroll: true });
+  });
+
+  resetBtn.addEventListener('click', function () {
+    select.selectedIndex = 0;
+    qty.value = '1';
+    update({ now: true });
+  });
+
+  select.selectedIndex = 0;
+  qty.value = '1';
+  update({ silent: true });
+})();
