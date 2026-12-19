@@ -293,3 +293,11 @@ select:focus-visible { outline-offset: 2px; border-color: var(--accent); }
   .facts li { flex: 1 1 0; min-width: 0; flex-direction: column; text-align: center; gap: 6px; padding: 12px 6px; font-size: .9rem; line-height: 1.4; }
   .services li { font-size: .9rem; }
 }
+
+/* iOS: rapid taps on + / − were being read as a double-tap and zooming the page.
+   touch-action: manipulation stops the double-tap zoom; pinch zoom is untouched. */
+button, select, input, .qty-box { touch-action: manipulation; }
+
+/* Keep every focusable field at 16px or more so iOS never zooms on focus. */
+.qty-box input { font-size: max(16px, 1.45rem); }
+select { font-size: max(16px, 1.05rem); }
