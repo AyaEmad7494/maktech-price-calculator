@@ -200,7 +200,12 @@
       "name": "SG Resin",
       "bottle": 2750,
       "ladder": null,
-      "showLitre": false
+      "showLitre": false,
+      "maxDiscount": {
+        "pct": 5,
+        "perLitre": 5225,
+        "perBottle": 2612.5
+      }
     },
     {
       "name": "Orthodontic HD",
@@ -257,6 +262,32 @@
       "bottle": 3250,
       "ladder": null,
       "showLitre": false
+    },
+    {
+      "name": "Crystal Resin",
+      "bottle": 3500
+    },
+    {
+      "name": "Splint",
+      "bottle": 3500,
+      "ladder": {
+        "type": "percent",
+        "points": [
+          {
+            "from": 2,
+            "pct": 0
+          },
+          {
+            "from": 10,
+            "pct": 5
+          },
+          {
+            "from": 20,
+            "pct": 21.4286
+          }
+        ],
+        "max": 21.4286
+      }
     }
   ]
 }
