@@ -15,7 +15,7 @@
   var form = $('calc-form'), select = $('product'), qty = $('qty'), plus = $('plus'), minus = $('minus');
   var weight = $('weight'), hint = $('qty-hint'), qtyBox = qty.parentNode, resetBtn = $('reset-btn');
   var rLitreRow = $('r-litre-row'), rLitre = $('r-litre'), rBottleRow = $('r-bottle-row'), rUnitCur = $('r-unit-cur');
-  var result = $('result'), rCtx = $('r-ctx'), rUnit = $('r-unit'), rTier = $('r-tier'), rSave = $('r-save'), rTotal = $('r-total');
+  var result = $('result'), rCtx = $('r-ctx'), rUnit = $('r-unit'), rTier = $('r-tier'), rSave = $('r-save'), rTotal = $('r-total'), rMaxRow = $('r-max-row'), rMax = $('r-max');
   var announcer = $('announce');
 
   // ---------- the single price source ----------
@@ -304,6 +304,16 @@
     rUnit.textContent = money(r.unit);
     rLitre.textContent = product.showLitre ? money(r.unit * BOTTLES_PER_LITRE) : '';
     renderTier(r);
+    // Optional per-product note: the largest discount she offers on that line. Shown as available, never as applied.
+    if (rMaxRow && rMax) {
+      if (product.maxDiscount) {
+        rMax.textContent = 'لحد ' + product.maxDiscount.pct + '٪ — ' + money(product.maxDiscount.perBottle) + ' جنيه للعبوة، اطلبه من الفريق';
+        rMaxRow.hidden = false;
+      } else {
+        rMax.textContent = '';
+        rMaxRow.hidden = true;
+      }
+    }
     rSave.textContent = money(r.save);
     rTotal.textContent = money(r.total);
     minus.setAttribute('aria-disabled', n <= 1 ? 'true' : 'false');
@@ -337,10 +347,11 @@
 
   resetBtn.addEventListener('click', function () {
     // ---------- order: email fallback ----------
-  // Same fields, posted by a plain form to a relay that forwards to her inbox. Nothing is stored on the
-  // page and nothing leaves until the customer presses the button, then send on the relay page.
-  var emailBtn = $('order-email'), emailRelay = $('email-relay');
-  if (emailBtn && emailRelay) {
+  // No relay service and no account: opens the customer's own mail app with the same order text.
+  // Nothing is stored on the page; the message leaves only when the customer presses send in their mail app.
+  var EMAIL_TO = 'ayaemad.nkg@gmail.com';
+  var emailBtn = $('order-email');
+  if (emailBtn) {
     emailBtn.addEventListener('click', function () {
       var c = update({ silent: true }) && current;
       var name = orderName.value.replace(/\s+/g, ' ').trim();
@@ -353,13 +364,8 @@
         if (!c) qty.focus(); else if (!name) orderName.focus(); else orderPhone.focus();
         return;
       }
-      $('ef-product').value = c.product.name;
-      $('ef-qty').value = group(c.n) + ' عبوة (' + kilos(c.n) + ' كيلو)';
-      $('ef-unit').value = money(c.r.unit) + ' جنيه';
-      $('ef-total').value = money(c.r.total) + ' جنيه';
-      $('ef-name').value = name;
-      $('ef-phone').value = phone;
-      emailRelay.submit();
+      var subject = 'طلب من صفحة أسعار MakTech 3D — ' + c.product.name;
+      window.location.href = 'mailto:' + EMAIL_TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(orderMessage(c, name, phone));
     });
   }
 
