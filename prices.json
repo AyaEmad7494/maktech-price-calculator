@@ -1,0 +1,189 @@
+{
+  "format": 1,
+  "currency": "EGP",
+  "bottlesPerLitre": 2,
+  "products": [
+    {
+      "name": "Standard High Clear",
+      "bottle": 900,
+      "ladder": {
+        "points": [
+          {
+            "from": 10,
+            "pct": 7.5
+          },
+          {
+            "from": 15,
+            "pct": 10
+          },
+          {
+            "from": 60,
+            "pct": 20
+          }
+        ],
+        "max": 20
+      },
+      "showLitre": false
+    },
+    {
+      "name": "Standard Grey",
+      "bottle": 900,
+      "ladder": {
+        "points": [
+          {
+            "from": 10,
+            "pct": 7.5
+          },
+          {
+            "from": 15,
+            "pct": 10
+          },
+          {
+            "from": 60,
+            "pct": 20
+          }
+        ],
+        "max": 20
+      },
+      "showLitre": false
+    },
+    {
+      "name": "Standard White",
+      "bottle": 900,
+      "ladder": {
+        "points": [
+          {
+            "from": 10,
+            "pct": 7.5
+          },
+          {
+            "from": 15,
+            "pct": 10
+          },
+          {
+            "from": 60,
+            "pct": 20
+          }
+        ],
+        "max": 20
+      },
+      "showLitre": false
+    },
+    {
+      "name": "Standard Almond",
+      "bottle": 900,
+      "ladder": {
+        "points": [
+          {
+            "from": 10,
+            "pct": 7.5
+          },
+          {
+            "from": 15,
+            "pct": 10
+          },
+          {
+            "from": 60,
+            "pct": 20
+          }
+        ],
+        "max": 20
+      },
+      "showLitre": false
+    },
+    {
+      "name": "Standard Skin",
+      "bottle": 900,
+      "ladder": {
+        "points": [
+          {
+            "from": 10,
+            "pct": 7.5
+          },
+          {
+            "from": 15,
+            "pct": 10
+          },
+          {
+            "from": 60,
+            "pct": 20
+          }
+        ],
+        "max": 20
+      },
+      "showLitre": false
+    },
+    {
+      "name": "Temp Crown & Bridge A2",
+      "bottle": 4000,
+      "ladder": null,
+      "showLitre": true
+    },
+    {
+      "name": "Temp Crown & Bridge A1",
+      "bottle": 4000,
+      "ladder": null,
+      "showLitre": true
+    },
+    {
+      "name": "Temp Crown & Bridge A0",
+      "bottle": 4000,
+      "ladder": null,
+      "showLitre": true
+    },
+    {
+      "name": "SG Resin",
+      "bottle": 2750,
+      "ladder": null,
+      "showLitre": false
+    },
+    {
+      "name": "Orthodontic HD",
+      "bottle": 1500,
+      "ladder": null,
+      "showLitre": false
+    },
+    {
+      "name": "Nano Grey",
+      "bottle": 750,
+      "ladder": null,
+      "showLitre": false
+    },
+    {
+      "name": "Nano White",
+      "bottle": 750,
+      "ladder": null,
+      "showLitre": false
+    },
+    {
+      "name": "Nano Skin",
+      "bottle": 750,
+      "ladder": null,
+      "showLitre": false
+    },
+    {
+      "name": "ProtoForm",
+      "bottle": 1500,
+      "ladder": null,
+      "showLitre": false
+    },
+    {
+      "name": "ABS Black",
+      "bottle": 750,
+      "ladder": null,
+      "showLitre": false
+    },
+    {
+      "name": "Elastic Clear",
+      "bottle": 3250,
+      "ladder": null,
+      "showLitre": false
+    },
+    {
+      "name": "Elastic White",
+      "bottle": 3250,
+      "ladder": null,
+      "showLitre": false
+    }
+  ]
+}
