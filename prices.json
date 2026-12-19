@@ -227,9 +227,92 @@
       "showLitre": false
     },
     {
-      "name": "ProtoForm",
+      "name": "ProtoForm White",
       "bottle": 1500,
-      "showLitre": false
+      "showLitre": true,
+      "ladder": {
+        "type": "litreRate",
+        "points": [
+          {
+            "from": 1,
+            "perLitre": 3000
+          },
+          {
+            "from": 20,
+            "perLitre": 2800
+          },
+          {
+            "from": 40,
+            "perLitre": 2500
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProtoForm Grey",
+      "bottle": 1500,
+      "showLitre": true,
+      "ladder": {
+        "type": "litreRate",
+        "points": [
+          {
+            "from": 1,
+            "perLitre": 3000
+          },
+          {
+            "from": 20,
+            "perLitre": 2800
+          },
+          {
+            "from": 40,
+            "perLitre": 2500
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProtoForm Black",
+      "bottle": 1500,
+      "showLitre": true,
+      "ladder": {
+        "type": "litreRate",
+        "points": [
+          {
+            "from": 1,
+            "perLitre": 3000
+          },
+          {
+            "from": 20,
+            "perLitre": 2800
+          },
+          {
+            "from": 40,
+            "perLitre": 2500
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProtoForm Skin",
+      "bottle": 1500,
+      "showLitre": true,
+      "ladder": {
+        "type": "litreRate",
+        "points": [
+          {
+            "from": 1,
+            "perLitre": 3000
+          },
+          {
+            "from": 20,
+            "perLitre": 2800
+          },
+          {
+            "from": 40,
+            "perLitre": 2500
+          }
+        ]
+      }
     },
     {
       "name": "ABS Black",
