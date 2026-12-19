@@ -199,7 +199,6 @@
     {
       "name": "SG Resin",
       "bottle": 2750,
-      "ladder": null,
       "showLitre": false,
       "maxDiscount": {
         "pct": 5,
@@ -210,84 +209,79 @@
     {
       "name": "Orthodontic HD",
       "bottle": 1500,
-      "ladder": null,
       "showLitre": false
     },
     {
       "name": "Nano Grey",
       "bottle": 900,
-      "ladder": null,
       "showLitre": false
     },
     {
       "name": "Nano White",
       "bottle": 900,
-      "ladder": null,
       "showLitre": false
     },
     {
       "name": "Nano Skin",
       "bottle": 900,
-      "ladder": null,
       "showLitre": false
     },
     {
       "name": "ProtoForm",
       "bottle": 1500,
-      "ladder": null,
       "showLitre": false
     },
     {
       "name": "ABS Black",
       "bottle": 1250,
-      "ladder": null,
       "showLitre": false
     },
     {
       "name": "ABS High Clear",
-      "bottle": 1250
+      "bottle": 1250,
+      "showLitre": false
     },
     {
       "name": "ABS White",
-      "bottle": 1250
+      "bottle": 1250,
+      "showLitre": false
     },
     {
       "name": "Elastic Clear",
       "bottle": 3250,
-      "ladder": null,
       "showLitre": false
     },
     {
       "name": "Elastic White",
       "bottle": 3250,
-      "ladder": null,
       "showLitre": false
     },
     {
       "name": "Crystal Resin",
-      "bottle": 3500
+      "bottle": 3500,
+      "showLitre": false
     },
     {
       "name": "Splint",
       "bottle": 3500,
       "ladder": {
-        "type": "percent",
+        "type": "litreRate",
         "points": [
           {
-            "from": 2,
-            "pct": 0
+            "from": 1,
+            "perLitre": 7000
           },
           {
             "from": 10,
-            "pct": 5
+            "perLitre": 6650
           },
           {
             "from": 20,
-            "pct": 21.4286
+            "perLitre": 5500
           }
-        ],
-        "max": 21.4286
-      }
+        ]
+      },
+      "showLitre": false
     }
   ]
 }
