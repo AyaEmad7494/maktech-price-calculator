@@ -55,11 +55,12 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
   display: grid;
   gap: 16px;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "hero" "calc" "result" "facts" "services";
+  grid-template-areas: "hero" "calc" "result" "order" "facts" "services";
 }
 .hero { grid-area: hero; }
 .calc { grid-area: calc; }
 .result { grid-area: result; }
+.order { grid-area: order; }
 .facts { grid-area: facts; }
 .services { grid-area: services; }
 
@@ -73,6 +74,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
     grid-template-areas:
       "calc hero"
       "result hero"
+      "order hero"
       "facts facts"
       "services services";
   }
@@ -298,6 +300,25 @@ select:focus-visible { outline-offset: 2px; border-color: var(--accent); }
   .facts li { flex: 1 1 0; min-width: 0; flex-direction: column; text-align: center; gap: 6px; padding: 12px 6px; font-size: .9rem; line-height: 1.4; }
   .services li { font-size: .9rem; }
 }
+
+/* ---------- order (WhatsApp handoff) ---------- */
+.order { padding: 18px 20px; display: grid; gap: 16px; }
+.btn-order { width: 100%; }
+.order-form { display: grid; gap: 16px; }
+.order-form[hidden] { display: none; }
+.text-input {
+  width: 100%; min-height: 52px; font: inherit; font-size: max(16px, 1.05rem); font-weight: 600; color: var(--ink);
+  background: #fffdf9; border: 1.5px solid var(--line); border-radius: var(--radius-sm); padding: 10px 14px;
+}
+.text-input:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; border-color: var(--accent); }
+.text-input[aria-invalid="true"] { border-color: var(--danger); background: #fff8f6; }
+.btn-whatsapp {
+  display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 56px;
+  border: 0; border-radius: var(--radius-sm); background: #1d7a4a; color: #fff; font: inherit; font-size: 1.1rem; font-weight: 800; cursor: pointer;
+}
+.btn-whatsapp svg { width: 24px; height: 24px; stroke-width: 2; }
+.btn-whatsapp:hover { background: #17633c; }
+.order .r-note { margin: 0; }
 
 /* iOS: rapid taps on + / − were being read as a double-tap and zooming the page. touch-action: manipulation stops the double-tap zoom; pinch zoom is untouched. */
 button, select, input, .qty-box { touch-action: manipulation; }

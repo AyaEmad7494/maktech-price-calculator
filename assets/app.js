@@ -25,7 +25,7 @@
   var PRICE_SOURCE = 'prices.json';
   var FEED_FORMAT = 1;
   var BOTTLES_PER_LITRE = 0n;
-  var controls = form.querySelectorAll('input,select,button');
+  var controls = document.querySelectorAll('#calc-form input, #calc-form select, #calc-form button, #order input, #order button');
   function unavailable() {
     controls.forEach(function (el) { el.disabled = true; });
     result.classList.add('is-stale');
@@ -58,7 +58,22 @@
       if (Math.abs(p.bottle * 100 - base) > 1e-6) throw new Error('bad');
       if (typeof p.name !== 'string' || !(base > 0)) throw new Error('bad');
       var ladder = null;
-      if (p.ladder) {
+      if (p.ladder && p.ladder.type === 'litreRate') {
+        // Volume rate for every bottle in the order: starts at the normal price, never rises.
+        if (!Array.isArray(p.ladder.points) || !p.ladder.points.length) throw new Error('bad');
+        var prevFrom = 0n, prevRate = null;
+        var rpts = p.ladder.points.map(function (s) {
+          var rate = Math.round(s.perLitre * 100);
+          if (!Number.isInteger(s.from) || typeof s.perLitre !== 'number' || Math.abs(s.perLitre * 100 - rate) > 1e-6 || !(rate > 0)) throw new Error('bad');
+          var f = BigInt(s.from), r = BigInt(rate);
+          if (!(f > prevFrom) || (prevRate !== null && r > prevRate)) throw new Error('bad');
+          prevFrom = f; prevRate = r;
+          return { from: f, rate: r };
+        });
+        if (rpts[0].from !== 1n || rpts[0].rate !== BigInt(base) * BOTTLES_PER_LITRE) throw new Error('bad');
+        ladder = { type: 'litreRate', points: rpts };
+      } else if (p.ladder) {
+        if (p.ladder.type !== 'percent') throw new Error('bad');
         var last = 1, lastPm = 0;
         if (!Array.isArray(p.ladder.points)) throw new Error('bad');
         var points = p.ladder.points.map(function (s) {
@@ -70,7 +85,7 @@
         });
         var cap = Math.round(p.ladder.max * 10);
         if (!points.length || !(cap > 0) || cap >= 1000) throw new Error('bad');
-        ladder = { points: points, cap: BigInt(cap) };
+        ladder = { type: 'percent', points: points, cap: BigInt(cap) };
       }
       return { name: p.name, base: BigInt(base), ladder: ladder, showLitre: p.showLitre === true };
     });
@@ -79,13 +94,15 @@
   if (!products.length) { unavailable(); return; }
   controls.forEach(function (el) { el.disabled = false; });
 
-  // "Quantity price from N bottles": N is the lowest ladder threshold in the feed; no ladder, no line.
-  var ladderFrom = null;
-  products.forEach(function (p) { if (p.ladder && (ladderFrom === null || p.ladder.points[0].from < ladderFrom)) ladderFrom = p.ladder.points[0].from; });
-  if (ladderFrom !== null) {
-    $('fact-ladder-from').textContent = String(ladderFrom);
-    $('fact-ladder-unit').textContent = ladderFrom <= 10n ? 'عبوات' : 'عبوة';
-    $('fact-ladder').hidden = false;
+  // "Quantity price from N bottles" for the selected product: N is where its own ladder first lowers
+  // the price (from the feed). No ladder, no line.
+  function renderFact(product) {
+    var l = product.ladder, from = null;
+    // Percent ladder: the discount starts at its first point. Volume rate: the price starts falling one bottle after its first point.
+    if (l) from = l.type === 'percent' ? l.points[0].from : (l.points.length > 1 && l.points[1].rate < l.points[0].rate ? l.points[0].from + 1n : null);
+    $('fact-ladder').hidden = from === null;
+    if (from === null) { $('fact-ladder-text').textContent = ''; return; }
+    $('fact-ladder-text').textContent = 'سعر الكمية من ' + (from === 2n ? 'عبوتين' : String(from) + (from <= 10n ? ' عبوات' : ' عبوة'));
   }
 
   // ---------- product hint + tips (customer copy, shipped separately from prices) ----------
@@ -174,6 +191,17 @@
   // Discount for n bottles as an exact fraction of per-mille: { num, den }.
   // Below the first point: 0. Between two points: linear. From the last point on: the last value.
   // The family's stated maximum always wins over the formula.
+  // Volume-rate ladder: rate at n bottles as an exact fraction of piastres per volume unit, plus its segment.
+  // Linear between points, flat from the last point on; the rate applies to every bottle.
+  function litreRate(ladder, n) {
+    var N = BigInt(n), pts = ladder.points;
+    if (N >= pts[pts.length - 1].from) return { num: pts[pts.length - 1].rate, den: 1n, seg: pts.length - 1 };
+    for (var i = 0; i < pts.length - 1; i++) {
+      var a = pts[i], b = pts[i + 1];
+      if (N >= a.from && N < b.from) { var span = b.from - a.from; return { num: a.rate * span + (N - a.from) * (b.rate - a.rate), den: span, seg: i }; }
+    }
+    return { num: pts[0].rate, den: 1n, seg: 0 };
+  }
   function discount(ladder, n) {
     var N = BigInt(n), pts = ladder.points, d = { num: 0n, den: 1n, seg: -1 };
     if (N >= pts[pts.length - 1].from) d = { num: pts[pts.length - 1].pm, den: 1n, seg: pts.length - 1 };
@@ -201,6 +229,13 @@
   function compute(product, n) {
     var N = BigInt(n), full = product.base * N;
     if (!product.ladder) return { unit: product.base, total: full, save: 0n, tier: null };
+    if (product.ladder.type === 'litreRate') {
+      // Bottle price = volume rate ÷ bottles per volume unit (to the piastre); total = bottle price × n, exactly.
+      var lr = litreRate(product.ladder, n);
+      if (lr.num === product.ladder.points[0].rate * lr.den) return { unit: product.base, total: full, save: 0n, tier: null };
+      var u = roundDiv(lr.num, lr.den * BOTTLES_PER_LITRE), t = u * N;
+      return { unit: u, total: t, save: full - t, tier: { pct: null, seg: segText(product.ladder, lr.seg) } };
+    }
     var d = discount(product.ladder, n);
     if (d.num === 0n) return { unit: product.base, total: full, save: 0n, tier: null };
     var keep = 1000n * d.den - d.num, scale = 1000n * d.den;
@@ -208,10 +243,10 @@
     var unit = roundDiv(product.base * keep, scale);          // per bottle, to the piastre
     return { unit: unit, total: total, save: full - total, tier: { pct: pctText(d), seg: segText(product.ladder, d.seg) } };
   }
-  function tierString(r) { return r.tier ? 'خصم الكمية ' + r.tier.pct + ' — ' + r.tier.seg : TIER_BASE; }
+  function tierString(r) { return !r.tier ? TIER_BASE : r.tier.pct ? 'خصم الكمية ' + r.tier.pct + ' — ' + r.tier.seg : 'سعر الكمية — ' + r.tier.seg; }
   function renderTier(r) {
     rTier.textContent = '';
-    if (!r.tier) { rTier.textContent = TIER_BASE; return; }
+    if (!r.tier || !r.tier.pct) { rTier.textContent = tierString(r); return; }
     var pct = document.createElement('bdi'); pct.dir = 'ltr'; pct.textContent = r.tier.pct;
     rTier.appendChild(document.createTextNode('خصم الكمية '));
     rTier.appendChild(pct);
@@ -229,7 +264,7 @@
   function update(opts) {
     opts = opts || {};
     var product = products[select.selectedIndex] || products[0];
-    if (renderCopy.shown !== product.name) { renderCopy(product); renderCopy.shown = product.name; }
+    if (renderCopy.shown !== product.name) { renderCopy(product); renderFact(product); renderCopy.shown = product.name; }
     // Volume-first presentation is a per-product flag (showLitre); totals always come from the bottle rate.
     rLitreRow.hidden = !product.showLitre;
     rBottleRow.classList.toggle('is-secondary', product.showLitre);
@@ -252,7 +287,7 @@
     }
 
     var n = q.value, r = compute(product, n);
-    current = { n: n };
+    current = { n: n, product: product, r: r };
     qty.removeAttribute('aria-invalid');
     qtyBox.classList.remove('is-invalid');
     hint.hidden = true;
@@ -303,7 +338,71 @@
   resetBtn.addEventListener('click', function () {
     select.selectedIndex = 0;
     qty.value = '1';
+    if (typeof orderName !== 'undefined') {
+      orderName.value = ''; orderPhone.value = '';
+      ['name', 'phone', 'qty'].forEach(function (k) { setErr(k, k === 'name' ? orderName : k === 'phone' ? orderPhone : null, false); });
+    }
     update({ now: true });
+  });
+
+  // ---------- order: WhatsApp handoff ----------
+  // Builds a ready-written message and opens WhatsApp; the customer presses send there. Name and phone
+  // live only in the two inputs: never stored, logged or sent anywhere by this page.
+  var WHATSAPP_NUMBER = '201029223237';
+  var orderToggle = $('order-toggle'), orderForm = $('order-form'), orderName = $('order-name'), orderPhone = $('order-phone');
+  var orderErr = { name: $('order-name-err'), phone: $('order-phone-err'), qty: $('order-qty-err') };
+  var ORDER_HINTS = {
+    name: 'اكتب اسمك.',
+    phone: 'اكتب رقم موبايل مصري صحيح: يبدأ بـ 01 وبعده 9 أرقام.',
+    qty: 'صحّح عدد العبوات الأول عشان نجهّز الطلب.'
+  };
+  function setErr(key, input, on) {
+    orderErr[key].textContent = on ? ORDER_HINTS[key] : '';
+    orderErr[key].hidden = !on;
+    if (input) { if (on) input.setAttribute('aria-invalid', 'true'); else input.removeAttribute('aria-invalid'); }
+  }
+  // Egyptian mobile: 01 + 9 digits; +20 / 0020 forms accepted. Returns the local 01… form or null.
+  function egyptMobile(raw) {
+    var s = toWestern(String(raw)).replace(/[\s\-().\u200e\u200f]/g, '');
+    var m = /^(?:0|\+20|0020)(1\d{9})$/.exec(s);
+    return m ? '0' + m[1] : null;
+  }
+  function kilos(n) { var N = BigInt(n); return group(N / 2n) + (N % 2n ? '.5' : ''); }
+  function orderMessage(c, name, phone) {
+    return [
+      'طلب من صفحة أسعار MakTech 3D',
+      'الصنف: ' + c.product.name,
+      'عدد العبوات: ' + group(c.n) + ' عبوة (' + kilos(c.n) + ' كيلو)',
+      'سعر العبوة: ' + money(c.r.unit) + ' جنيه',
+      'الإجمالي: ' + money(c.r.total) + ' جنيه',
+      'الاسم: ' + name,
+      'رقم الموبايل: ' + phone
+    ].join('\n');
+  }
+  orderToggle.addEventListener('click', function () {
+    var open = orderForm.hidden;
+    orderForm.hidden = !open;
+    orderToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    if (open) orderName.focus();
+  });
+  orderName.addEventListener('input', function () { if (orderName.value.trim()) setErr('name', orderName, false); });
+  orderPhone.addEventListener('input', function () { if (egyptMobile(orderPhone.value)) setErr('phone', orderPhone, false); });
+  orderForm.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var c = update({ silent: true }) && current;
+    var name = orderName.value.replace(/\s+/g, ' ').trim();
+    var phone = egyptMobile(orderPhone.value);
+    setErr('qty', null, !c);
+    setErr('name', orderName, !name);
+    setErr('phone', orderPhone, !phone);
+    if (!c || !name || !phone) {
+      announce([!c && ORDER_HINTS.qty, !name && ORDER_HINTS.name, !phone && ORDER_HINTS.phone].filter(Boolean).join(' '), true);
+      if (!c) qty.focus(); else if (!name) orderName.focus(); else orderPhone.focus();
+      return;
+    }
+    var url = 'https://wa.me/' + WHATSAPP_NUMBER + '?text=' + encodeURIComponent(orderMessage(c, name, phone));
+    var w = window.open(url, '_blank');
+    if (w) try { w.opener = null; } catch (err) { /* cross-origin: nothing to clear */ }
   });
 
   select.selectedIndex = 0;
