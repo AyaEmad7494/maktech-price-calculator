@@ -326,3 +326,21 @@ button, select, input, .qty-box { touch-action: manipulation; }
 /* Keep every focusable field at 16px or more so iOS never zooms on focus. */
 .qty-box input { font-size: max(16px, 1.45rem); }
 select { font-size: max(16px, 1.05rem); }
+
+/* Email fallback: same weight as a secondary action, never competing with the WhatsApp button. */
+.btn-email {
+  width: 100%;
+  margin-top: 10px;
+  padding: 14px 18px;
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: #fffdf9;
+  color: var(--accent-strong);
+  font: inherit;
+  font-weight: 700;
+  font-size: 1rem;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.btn-email:hover { border-color: #d6c4aa; }
+.btn-email:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }

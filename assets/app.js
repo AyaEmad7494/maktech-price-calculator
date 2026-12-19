@@ -336,7 +336,34 @@
   });
 
   resetBtn.addEventListener('click', function () {
-    select.selectedIndex = 0;
+    // ---------- order: email fallback ----------
+  // Same fields, posted by a plain form to a relay that forwards to her inbox. Nothing is stored on the
+  // page and nothing leaves until the customer presses the button, then send on the relay page.
+  var emailBtn = $('order-email'), emailRelay = $('email-relay');
+  if (emailBtn && emailRelay) {
+    emailBtn.addEventListener('click', function () {
+      var c = update({ silent: true }) && current;
+      var name = orderName.value.replace(/\s+/g, ' ').trim();
+      var phone = egyptMobile(orderPhone.value);
+      setErr('qty', null, !c);
+      setErr('name', orderName, !name);
+      setErr('phone', orderPhone, !phone);
+      if (!c || !name || !phone) {
+        announce([!c && ORDER_HINTS.qty, !name && ORDER_HINTS.name, !phone && ORDER_HINTS.phone].filter(Boolean).join(' '), true);
+        if (!c) qty.focus(); else if (!name) orderName.focus(); else orderPhone.focus();
+        return;
+      }
+      $('ef-product').value = c.product.name;
+      $('ef-qty').value = group(c.n) + ' عبوة (' + kilos(c.n) + ' كيلو)';
+      $('ef-unit').value = money(c.r.unit) + ' جنيه';
+      $('ef-total').value = money(c.r.total) + ' جنيه';
+      $('ef-name').value = name;
+      $('ef-phone').value = phone;
+      emailRelay.submit();
+    });
+  }
+
+  select.selectedIndex = 0;
     qty.value = '1';
     if (typeof orderName !== 'undefined') {
       orderName.value = ''; orderPhone.value = '';
