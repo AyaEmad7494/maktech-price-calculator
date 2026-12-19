@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self' https://formsubmit.co">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#faf5ec">
@@ -99,6 +99,20 @@
         كمّل على واتساب
       </button>
       <p class="r-note">هيفتح واتساب برسالة الطلب جاهزة، ومحدش هيستلمها غير لما تدوس إرسال بنفسك. الاسم والرقم مش بيتحفظوا على الصفحة.</p>
+      <button type="button" class="btn-email" id="order-email">مفيش واتساب؟ ابعته على الميل</button>
+      <p class="r-note">هيفتح صفحة إرسال فيها نفس بيانات الطلب، ومحدش هيستلمها غير لما تدوس إرسال.</p>
+    </form>
+    <form id="email-relay" method="POST" action="https://formsubmit.co/ayaemad.nkg@gmail.com" target="_blank" hidden>
+      <input type="hidden" name="_subject" value="طلب جديد من صفحة أسعار MakTech 3D">
+      <input type="hidden" name="_template" value="table">
+      <input type="hidden" name="_captcha" value="false">
+      <input type="hidden" name="_next" value="https://ayaemad7494.github.io/maktech-price-calculator/?sent=1">
+      <input type="hidden" name="الصنف" id="ef-product">
+      <input type="hidden" name="عدد العبوات" id="ef-qty">
+      <input type="hidden" name="سعر العبوة" id="ef-unit">
+      <input type="hidden" name="الإجمالي" id="ef-total">
+      <input type="hidden" name="الاسم" id="ef-name">
+      <input type="hidden" name="رقم الموبايل" id="ef-phone">
     </form>
   </section>
 

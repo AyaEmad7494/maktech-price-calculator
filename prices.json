@@ -5,7 +5,7 @@
   "products": [
     {
       "name": "Standard High Clear",
-      "bottle": 900,
+      "bottle": 1000,
       "ladder": {
         "type": "percent",
         "points": [
@@ -28,7 +28,7 @@
     },
     {
       "name": "Standard Grey",
-      "bottle": 900,
+      "bottle": 1000,
       "ladder": {
         "type": "percent",
         "points": [
@@ -51,7 +51,7 @@
     },
     {
       "name": "Standard White",
-      "bottle": 900,
+      "bottle": 1000,
       "ladder": {
         "type": "percent",
         "points": [
@@ -74,7 +74,7 @@
     },
     {
       "name": "Standard Almond",
-      "bottle": 900,
+      "bottle": 1000,
       "ladder": {
         "type": "percent",
         "points": [
@@ -97,7 +97,7 @@
     },
     {
       "name": "Standard Skin",
-      "bottle": 900,
+      "bottle": 1000,
       "ladder": {
         "type": "percent",
         "points": [
