@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#faf5ec">
+<title>حاسبة أسعار الـ resin | MakTech 3D</title>
+<meta name="description" content="اختار النوع وعدد العبوات وشوف الإجمالي على طول.">
+<link rel="icon" href="assets/maktech-logo.png" type="image/png">
+<link rel="preload" href="assets/fonts/cairo-arabic-800.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<main class="page">
+  <section class="hero" aria-labelledby="hero-title">
+    <img class="logo" src="assets/maktech-logo.png" width="457" height="145" alt="MakTech 3D">
+    <h1 id="hero-title">احسب سعر <span class="accent">الـ <bdi lang="en">resin</bdi></span></h1>
+    <p class="lede">اختار النوع وعدد العبوات وشوف الإجمالي على طول.</p>
+  </section>
+
+  <section class="card calc" aria-labelledby="calc-title">
+    <h2 class="card-bar" id="calc-title">حاسبة أسعار الـ <bdi lang="en">resin</bdi></h2>
+    <form id="calc-form" class="calc-body" novalidate>
+      <div class="field" id="product-field">
+        <label for="product">اختار نوع الـ <bdi lang="en">resin</bdi></label>
+        <div class="select-wrap">
+          <select id="product" name="product"></select>
+          <svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="qty" id="qty-label">عدد العبوات</label>
+        <div class="stepper">
+          <button type="button" class="step" id="plus" aria-label="زوّد عبوة" aria-controls="qty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <div class="qty-box">
+            <input id="qty" name="qty" type="text" inputmode="numeric" autocomplete="off" enterkeyhint="done"
+                   value="1" maxlength="6" dir="ltr" aria-describedby="qty-unit weight qty-hint">
+            <span class="unit" id="qty-unit">عبوة</span>
+          </div>
+          <button type="button" class="step" id="minus" aria-label="قلّل عبوة" aria-controls="qty">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg>
+          </button>
+        </div>
+        <p class="weight" id="weight"></p>
+        <p class="hint" id="qty-hint" hidden></p>
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="btn-primary" id="calc-btn">احسب السعر</button>
+        <button type="button" class="btn-quiet" id="reset-btn">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.3-5.7M4 4v4h4"/></svg>
+          إعادة ضبط
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card result" id="result" tabindex="-1" aria-labelledby="result-title">
+    <h2 class="sr-only" id="result-title">النتيجة</h2>
+    <p class="result-ctx" id="r-ctx"></p>
+    <div class="result-lead">
+      <span class="r-label">سعر العبوة</span>
+      <span class="r-big"><bdi class="num" id="r-unit"></bdi> <span class="cur">جنيه</span></span>
+    </div>
+    <dl class="r-rows">
+      <div><dt>السعر المطبق</dt><dd id="r-tier"></dd></div>
+      <div><dt>وفّرت</dt><dd><bdi class="num" id="r-save"></bdi> <span class="cur">جنيه</span></dd></div>
+      <div class="r-total"><dt>الإجمالي</dt><dd><bdi class="num" id="r-total"></bdi> <span class="cur">جنيه</span></dd></div>
+    </dl>
+    <p class="r-note">الإجمالي ده سعر الكمية اللي اخترتها بالجنيه المصري.</p>
+  </section>
+
+  <ul class="facts" aria-label="معلومات الأسعار">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v3.5L7 10v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9l-3-3.5V3M7 14h10"/></svg><span>العبوة نص كيلو</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>سعر الكمية من <bdi>10</bdi> عبوات</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/></svg><span>الأسعار بالجنيه</span></li>
+  </ul>
+
+  <ul class="services" aria-label="خدماتنا">
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 6h11v10H2zM13 9h4l4 4v3h-8"/><circle cx="6" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/></svg><span>شحن لكل المحافظات</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5l9 4.5 9-4.5M12 12v9"/></svg><span>متوفر في المخزن</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"/><path d="M8.8 12l2.2 2.2 4.2-4.4"/></svg><span>خدمة بعد البيع</span></li>
+    <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 14v-2a8 8 0 0 1 16 0v2"/><rect x="3" y="13" width="4" height="6" rx="1.5"/><rect x="17" y="13" width="4" height="6" rx="1.5"/><path d="M19 19c0 1.5-2 2.5-5 2.5"/></svg><span>دعم فني</span></li>
+  </ul>
+
+  <div class="sr-only" id="announce" aria-live="polite" aria-atomic="true"></div>
+</main>
+<script type="application/json" id="catalogue">[{"name":"Standard High Clear","bottle":900,"ladder":{"points":[{"from":10,"pct":7.5},{"from":15,"pct":10},{"from":60,"pct":20}],"max":20}},{"name":"Standard Grey","bottle":900,"ladder":{"points":[{"from":10,"pct":7.5},{"from":15,"pct":10},{"from":60,"pct":20}],"max":20}},{"name":"Standard White","bottle":900,"ladder":{"points":[{"from":10,"pct":7.5},{"from":15,"pct":10},{"from":60,"pct":20}],"max":20}},{"name":"Standard Almond","bottle":900,"ladder":{"points":[{"from":10,"pct":7.5},{"from":15,"pct":10},{"from":60,"pct":20}],"max":20}},{"name":"Standard Skin","bottle":900,"ladder":{"points":[{"from":10,"pct":7.5},{"from":15,"pct":10},{"from":60,"pct":20}],"max":20}},{"name":"Temp Crown & Bridge A2","bottle":4000,"ladder":null},{"name":"Temp Crown & Bridge A1","bottle":4000,"ladder":null},{"name":"Temp Crown & Bridge A0","bottle":4000,"ladder":null},{"name":"SG Resin","bottle":2750,"ladder":null},{"name":"Orthodontic HD","bottle":1500,"ladder":null},{"name":"Eco Standard Grey","bottle":750,"ladder":null},{"name":"Eco Standard White","bottle":750,"ladder":null},{"name":"Eco Standard Skin","bottle":750,"ladder":null},{"name":"ABS Black","bottle":750,"ladder":null},{"name":"Elastic Clear","bottle":3250,"ladder":null},{"name":"Elastic White","bottle":3250,"ladder":null}]</script>
+<script type="application/json" id="product-copy">[{"name":"Standard High Clear","hint":"تعبت في التفاصيل اللي جوّه… خسارة تخبّيها.","tips":["سيب الفقاقيع تختفي قبل الصبّ.","خصّص فلتر للـ Clear عشان تتجنب بقايا الألوان.","خزّنه بعيد عن الشمس ومصادر الـ UV."]},{"name":"Standard Grey","hint":"عينك اللي بتلقط أدق تفصيلة تستاهل تشوفها على الـ Grey.","tips":["رجّ العبوة كويس قبل الاستخدام لإعادة توزيع الصبغة.","لو ركن في الـ Vat، قلّبه برفق قبل الاستخدام.","استخدم أداة سيليكون لتقليب الـ resin."]},{"name":"Standard White","hint":"قبل ما تختار ألوان تصميمك، ادّيله بداية بيضا.","tips":["رجّ العبوة كويس عشان الصبغة البيضا المترسبة تتوزع.","خصّص أدوات نظيفة للأبيض بعيد عن الألوان الغامقة.","اتأكد إن الفلتر خالي من أي بقايا resin ملوّن."]},{"name":"Standard Almond","hint":"ساعات درجة الدفا في الـ Model بتفرق في إحساس العميل بالشغل كله.","tips":["رجّ العبوة لحد ما الخامة تتجانس.","متخلطش بواقي الـ Almond مع الـ Skin.","احتفظ بالعبوات من نفس الـ Batch للشغل المتكرر."]},{"name":"Standard Skin","hint":"بين تمثال وملامح تحسّها حقيقية… درجة Skin.","tips":["رجّ العبوة قبل كل استخدام لتوزيع الصبغات.","متصبّش فوق بواقي resin من درجة مختلفة.","احتفظ بالـ resin المفلتر في عبوة معتمة ومكتوب عليها نوعه."]},{"name":"Temp Crown & Bridge A2","hint":"متخلّيش شغلانة طالبة A2 تروح لمعمل تاني عشان درجة ناقصة عندك.","tips":["متخلطش الـ A2 بدرجات تانية من غير تعليمات معتمدة.","سجّل رقم الـ Batch المستخدم لكل حالة.","راجع تاريخ الصلاحية قبل الاستخدام داخل الفم."]},{"name":"Temp Crown & Bridge A1","hint":"اهتمامك بدرجة الـ A1 حتى في الـ Temporary بيقول كتير عن شغلك.","tips":["خصّص Vat للـ A1 لتجنب اختلاط الدرجات.","متخلطش الـ Dental Resin بأي صبغات خارجية.","التزم بتعليمات الغسيل والـ Post-Curing الخاصة بالخامة."]},{"name":"Temp Crown & Bridge A0","hint":"أول حالة Bleach تدخل لك… حلو إن الـ A0 يكون عندك.","tips":["خصّص أدوات منفصلة للـ A0 بعيد عن الدرجات الأغمق.","متضيفش White Resin لتفتيح الدرجة.","احتفظ بالعبوة الأصلية عشان تتابع الصلاحية والـ Batch."]},{"name":"SG Resin","hint":"كل دقيقة قضيتها في الـ Implant Planning تستاهل Guide ينقل تخطيطك للواقع.","tips":["خصّص Vat وأدوات منفصلة للخامات الطبية.","متخلطش الـ SG بأي resin تاني حتى لو شفاف.","اتبع طريقة التعقيم المعتمدة للخامة قبل الاستخدام الجراحي."]},{"name":"Eco Standard Grey","hint":"لما الـ Prototype يتعدّل عشر مرات، تكلفة كل نسخة بتفرق.","tips":["رجّ العبوة بعد فترات التخزين وقبل الاستخدام.","صفّي بواقي الـ resin قبل إعادة استخدامها.","متخلطش الـ Eco Grey بالـ Standard Grey."]},{"name":"Eco Standard White","hint":"في الماكيتات البيضا الكبيرة، كل جرام بتوفّره بيفرق في مكسبك.","tips":["رجّ العبوة كويس قبل الصبّ لإعادة توزيع الصبغة.","متسيبش العبوة مفتوحة أثناء الشغل.","استخدم فلتر منفصل عن الألوان الغامقة."]},{"name":"Eco Standard Skin","tips":["قلّب الخامة برفق لو فضلت في الـ Vat فترة.","متخلطش بواقي الـ Eco Skin مع الـ Standard Skin.","اكتب تاريخ فتح العبوة جنب تاريخ الصلاحية."]},{"name":"ABS Black","hint":"خلّي أول Prototype أسود يعبّر عن مصنعك قبل ما تحط عليه اللوجو.","tips":["رجّ العبوة كويس عشان الصبغة السودا تتوزع.","خصّص فلتر للأسود عشان ميأثرش على الخامات الفاتحة.","متخلطوش بالـ Standard Black لمجرد إن اللون واحد."]},{"name":"Elastic Clear","hint":"أول ما عميلك يتني القطعة ويشوف حركتها من جوّه، سيب فكرتك تتكلم.","tips":["لو الخامة باردة، سيبها توصل لحرارة الغرفة قبل الاستخدام.","صبّها بهدوء لتقليل دخول فقاقيع الهوا.","متضيفش كحول لتخفيف لزوجة الـ resin."]},{"name":"Elastic White","hint":"خليه يفتكرها قطعة بيضا عادية… لحد ما يمسكها ويتنيها.","tips":["رجّ العبوة لحد ما الصبغة البيضا تتجانس.","متخلطوش بالـ Standard White عشان تحافظ على خواص المرونة.","تجنّب تسخين العبوة مباشرة لتقليل اللزوجة."]}]</script>
+<script src="assets/app.js" defer></script>
+</body>
+</html>
