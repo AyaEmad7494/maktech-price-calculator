@@ -232,17 +232,71 @@
     {
       "name": "Nano Grey",
       "bottle": 900,
-      "showLitre": false
+      "showLitre": false,
+      "ladder": {
+        "type": "percent",
+        "points": [
+          {
+            "from": 10,
+            "pct": 7.5
+          },
+          {
+            "from": 15,
+            "pct": 10
+          },
+          {
+            "from": 60,
+            "pct": 20
+          }
+        ],
+        "max": 20
+      }
     },
     {
       "name": "Nano White",
       "bottle": 900,
-      "showLitre": false
+      "showLitre": false,
+      "ladder": {
+        "type": "percent",
+        "points": [
+          {
+            "from": 10,
+            "pct": 7.5
+          },
+          {
+            "from": 15,
+            "pct": 10
+          },
+          {
+            "from": 60,
+            "pct": 20
+          }
+        ],
+        "max": 20
+      }
     },
     {
       "name": "Nano Skin",
       "bottle": 900,
-      "showLitre": false
+      "showLitre": false,
+      "ladder": {
+        "type": "percent",
+        "points": [
+          {
+            "from": 10,
+            "pct": 7.5
+          },
+          {
+            "from": 15,
+            "pct": 10
+          },
+          {
+            "from": 60,
+            "pct": 20
+          }
+        ],
+        "max": 20
+      }
     },
     {
       "name": "ProtoForm White",
