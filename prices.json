@@ -234,9 +234,17 @@
     },
     {
       "name": "ABS Black",
-      "bottle": 750,
+      "bottle": 1250,
       "ladder": null,
       "showLitre": false
+    },
+    {
+      "name": "ABS High Clear",
+      "bottle": 1250
+    },
+    {
+      "name": "ABS White",
+      "bottle": 1250
     },
     {
       "name": "Elastic Clear",
