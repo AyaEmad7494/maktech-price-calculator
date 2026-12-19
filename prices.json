@@ -7,6 +7,7 @@
       "name": "Standard High Clear",
       "bottle": 900,
       "ladder": {
+        "type": "percent",
         "points": [
           {
             "from": 10,
@@ -29,6 +30,7 @@
       "name": "Standard Grey",
       "bottle": 900,
       "ladder": {
+        "type": "percent",
         "points": [
           {
             "from": 10,
@@ -51,6 +53,7 @@
       "name": "Standard White",
       "bottle": 900,
       "ladder": {
+        "type": "percent",
         "points": [
           {
             "from": 10,
@@ -73,6 +76,7 @@
       "name": "Standard Almond",
       "bottle": 900,
       "ladder": {
+        "type": "percent",
         "points": [
           {
             "from": 10,
@@ -95,6 +99,7 @@
       "name": "Standard Skin",
       "bottle": 900,
       "ladder": {
+        "type": "percent",
         "points": [
           {
             "from": 10,
@@ -116,19 +121,79 @@
     {
       "name": "Temp Crown & Bridge A2",
       "bottle": 4000,
-      "ladder": null,
+      "ladder": {
+        "type": "litreRate",
+        "points": [
+          {
+            "from": 1,
+            "perLitre": 8000
+          },
+          {
+            "from": 2,
+            "perLitre": 7000
+          },
+          {
+            "from": 10,
+            "perLitre": 6800
+          },
+          {
+            "from": 20,
+            "perLitre": 5800
+          }
+        ]
+      },
       "showLitre": true
     },
     {
       "name": "Temp Crown & Bridge A1",
       "bottle": 4000,
-      "ladder": null,
+      "ladder": {
+        "type": "litreRate",
+        "points": [
+          {
+            "from": 1,
+            "perLitre": 8000
+          },
+          {
+            "from": 2,
+            "perLitre": 7000
+          },
+          {
+            "from": 10,
+            "perLitre": 6800
+          },
+          {
+            "from": 20,
+            "perLitre": 5800
+          }
+        ]
+      },
       "showLitre": true
     },
     {
       "name": "Temp Crown & Bridge A0",
       "bottle": 4000,
-      "ladder": null,
+      "ladder": {
+        "type": "litreRate",
+        "points": [
+          {
+            "from": 1,
+            "perLitre": 8000
+          },
+          {
+            "from": 2,
+            "perLitre": 7000
+          },
+          {
+            "from": 10,
+            "perLitre": 6800
+          },
+          {
+            "from": 20,
+            "perLitre": 5800
+          }
+        ]
+      },
       "showLitre": true
     },
     {

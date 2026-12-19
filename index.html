@@ -80,9 +80,31 @@
     <p class="r-note">الإجمالي ده سعر الكمية اللي اخترتها بالجنيه المصري.</p>
   </section>
 
+  <section class="card order" id="order" aria-labelledby="order-toggle">
+    <button type="button" class="btn-primary btn-order" id="order-toggle" aria-expanded="false" aria-controls="order-form">اطلب الأوردر</button>
+    <form id="order-form" class="order-form" novalidate autocomplete="off" hidden>
+      <div class="field">
+        <label for="order-name">الاسم</label>
+        <input class="text-input" id="order-name" name="order-name" type="text" autocomplete="off" maxlength="50" dir="auto" aria-describedby="order-name-err">
+        <p class="hint" id="order-name-err" hidden></p>
+      </div>
+      <div class="field">
+        <label for="order-phone">رقم الموبايل</label>
+        <input class="text-input" id="order-phone" name="order-phone" type="tel" inputmode="tel" autocomplete="off" maxlength="24" dir="ltr" aria-describedby="order-phone-err">
+        <p class="hint" id="order-phone-err" hidden></p>
+      </div>
+      <p class="hint" id="order-qty-err" hidden></p>
+      <button type="submit" class="btn-whatsapp" id="order-send">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20l1.3-4A8 8 0 1 1 8 18.7z"/><path d="M9 9.5c.3 1.8 2.2 4 4.5 4.6l1-1 1.7.8-.4 1.3c-3 .3-6.6-3-6.9-6l1.3-.4.8 1.7z"/></svg>
+        كمّل على واتساب
+      </button>
+      <p class="r-note">هيفتح واتساب برسالة الطلب جاهزة، ومحدش هيستلمها غير لما تدوس إرسال بنفسك. الاسم والرقم مش بيتحفظوا على الصفحة.</p>
+    </form>
+  </section>
+
   <ul class="facts" aria-label="معلومات الأسعار">
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6M10 3v3.5L7 10v9a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-9l-3-3.5V3M7 14h10"/></svg><span>العبوة نص كيلو</span></li>
-    <li id="fact-ladder" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span>سعر الكمية من <bdi id="fact-ladder-from"></bdi> <span id="fact-ladder-unit"></span></span></li>
+    <li id="fact-ladder" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8zM7.5 7.5h.01"/></svg><span id="fact-ladder-text"></span></li>
     <li><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9.5v5M18 9.5v5"/></svg><span>الأسعار بالجنيه</span></li>
   </ul>
 
