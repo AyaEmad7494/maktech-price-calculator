@@ -87,7 +87,11 @@
         if (!points.length || !(cap > 0) || cap >= 1000) throw new Error('bad');
         ladder = { type: 'percent', points: points, cap: BigInt(cap) };
       }
-      return { name: p.name, base: BigInt(base), ladder: ladder, showLitre: p.showLitre === true };
+      var md = null;
+      if (p.maxDiscount && typeof p.maxDiscount.pct === 'number' && typeof p.maxDiscount.perBottle === 'number' && p.maxDiscount.pct > 0) {
+        md = { pct: p.maxDiscount.pct, perBottle: p.maxDiscount.perBottle };
+      }
+      return { name: p.name, base: BigInt(base), ladder: ladder, showLitre: p.showLitre === true, maxDiscount: md };
     });
   } catch (e) { products = []; }
 
