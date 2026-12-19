@@ -209,7 +209,25 @@
     {
       "name": "Orthodontic HD",
       "bottle": 1500,
-      "showLitre": false
+      "showLitre": false,
+      "ladder": {
+        "type": "percent",
+        "points": [
+          {
+            "from": 10,
+            "pct": 7.5
+          },
+          {
+            "from": 15,
+            "pct": 10
+          },
+          {
+            "from": 60,
+            "pct": 20
+          }
+        ],
+        "max": 20
+      }
     },
     {
       "name": "Nano Grey",
@@ -332,12 +350,48 @@
     {
       "name": "Elastic Clear",
       "bottle": 3250,
-      "showLitre": false
+      "showLitre": false,
+      "ladder": {
+        "type": "percent",
+        "points": [
+          {
+            "from": 10,
+            "pct": 7.5
+          },
+          {
+            "from": 15,
+            "pct": 10
+          },
+          {
+            "from": 60,
+            "pct": 20
+          }
+        ],
+        "max": 20
+      }
     },
     {
       "name": "Elastic White",
       "bottle": 3250,
-      "showLitre": false
+      "showLitre": false,
+      "ladder": {
+        "type": "percent",
+        "points": [
+          {
+            "from": 10,
+            "pct": 7.5
+          },
+          {
+            "from": 15,
+            "pct": 10
+          },
+          {
+            "from": 60,
+            "pct": 20
+          }
+        ],
+        "max": 20
+      }
     },
     {
       "name": "Crystal Resin",
