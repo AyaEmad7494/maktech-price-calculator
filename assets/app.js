@@ -15,7 +15,7 @@
   var form = $('calc-form'), select = $('product'), qty = $('qty'), plus = $('plus'), minus = $('minus');
   var weight = $('weight'), hint = $('qty-hint'), qtyBox = qty.parentNode, resetBtn = $('reset-btn');
   var rLitreRow = $('r-litre-row'), rLitre = $('r-litre'), rBottleRow = $('r-bottle-row'), rUnitCur = $('r-unit-cur');
-  var result = $('result'), rCtx = $('r-ctx'), rUnit = $('r-unit'), rTier = $('r-tier'), rSave = $('r-save'), rTotal = $('r-total'), rMaxRow = $('r-max-row'), rMax = $('r-max');
+  var result = $('result'), rCtx = $('r-ctx'), rUnit = $('r-unit'), rTier = $('r-tier'), rSave = $('r-save'), rTotal = $('r-total');
   var announcer = $('announce');
 
   // ---------- the single price source ----------
@@ -87,11 +87,7 @@
         if (!points.length || !(cap > 0) || cap >= 1000) throw new Error('bad');
         ladder = { type: 'percent', points: points, cap: BigInt(cap) };
       }
-      var md = null;
-      if (p.maxDiscount && typeof p.maxDiscount.pct === 'number' && typeof p.maxDiscount.perBottle === 'number' && p.maxDiscount.pct > 0) {
-        md = { pct: p.maxDiscount.pct, perBottle: p.maxDiscount.perBottle };
-      }
-      return { name: p.name, base: BigInt(base), ladder: ladder, showLitre: p.showLitre === true, maxDiscount: md };
+      return { name: p.name, base: BigInt(base), ladder: ladder, showLitre: p.showLitre === true };
     });
   } catch (e) { products = []; }
 
@@ -308,16 +304,6 @@
     rUnit.textContent = money(r.unit);
     rLitre.textContent = product.showLitre ? money(r.unit * BOTTLES_PER_LITRE) : '';
     renderTier(r);
-    // Optional per-product note: the largest discount she offers on that line. Shown as available, never as applied.
-    if (rMaxRow && rMax) {
-      if (product.maxDiscount) {
-        rMax.textContent = 'لحد ' + product.maxDiscount.pct + '٪ — ' + money(product.maxDiscount.perBottle) + ' جنيه للعبوة، اطلبه من الفريق';
-        rMaxRow.hidden = false;
-      } else {
-        rMax.textContent = '';
-        rMaxRow.hidden = true;
-      }
-    }
     rSave.textContent = money(r.save);
     rTotal.textContent = money(r.total);
     minus.setAttribute('aria-disabled', n <= 1 ? 'true' : 'false');
