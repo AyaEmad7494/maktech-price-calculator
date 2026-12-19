@@ -14,21 +14,55 @@
   var $ = function (id) { return document.getElementById(id); };
   var form = $('calc-form'), select = $('product'), qty = $('qty'), plus = $('plus'), minus = $('minus');
   var weight = $('weight'), hint = $('qty-hint'), qtyBox = qty.parentNode, resetBtn = $('reset-btn');
+  var rLitreRow = $('r-litre-row'), rLitre = $('r-litre'), rBottleRow = $('r-bottle-row'), rUnitCur = $('r-unit-cur');
   var result = $('result'), rCtx = $('r-ctx'), rUnit = $('r-unit'), rTier = $('r-tier'), rSave = $('r-save'), rTotal = $('r-total');
   var announcer = $('announce');
 
-  // ---------- catalogue (public fields only: name, bottle price, ladder percentages) ----------
+  // ---------- the single price source ----------
+  // Every price, product name and tier rule comes from prices.json; nothing is hard-coded here or in
+  // the markup, so a live feed can replace that one file later. A feed that fails any check below is
+  // refused as a whole and the page asks the customer to get in touch instead of showing a wrong price.
+  var PRICE_SOURCE = 'prices.json';
+  var FEED_FORMAT = 1;
+  var BOTTLES_PER_LITRE = 0n;
+  var controls = form.querySelectorAll('input,select,button');
+  function unavailable() {
+    controls.forEach(function (el) { el.disabled = true; });
+    result.classList.add('is-stale');
+    rCtx.textContent = 'الحاسبة مش متاحة دلوقتي، كلّمنا وهنبعتلك السعر.';
+    [rUnit, rTier, rSave, rTotal].forEach(function (el) { el.textContent = '—'; });
+    rLitreRow.hidden = true;
+    document.documentElement.setAttribute('data-prices', 'unavailable');
+  }
+  controls.forEach(function (el) { el.disabled = true; });
+  result.classList.add('is-stale');
+  rCtx.textContent = 'بنحمّل الأسعار…';
+  [rUnit, rTier, rSave, rTotal].forEach(function (el) { el.textContent = '—'; });
+
+  fetch(PRICE_SOURCE, { cache: 'no-cache', credentials: 'same-origin' })
+    .then(function (res) { if (!res.ok) throw new Error('http'); return res.json(); })
+    .then(start, unavailable);
+
+  function start(feed) {
   // Prices as BigInt piastres, percentages as BigInt per-mille, so every result is exact.
   var products = [];
   try {
-    var raw = JSON.parse($('catalogue').textContent);
-    products = raw.map(function (p) {
+    if (!feed || feed.format !== FEED_FORMAT || feed.currency !== 'EGP' || !Array.isArray(feed.products)) throw new Error('bad');
+    if (!(Number.isInteger(feed.bottlesPerLitre) && feed.bottlesPerLitre > 0)) throw new Error('bad');
+    BOTTLES_PER_LITRE = BigInt(feed.bottlesPerLitre);
+    var names = {};
+    products = feed.products.map(function (p) {
+      if (!p || typeof p.name !== 'string' || !p.name.trim() || names[p.name] || typeof p.bottle !== 'number' || !isFinite(p.bottle)) throw new Error('bad');
+      names[p.name] = true;
       var base = Math.round(p.bottle * 100);
+      if (Math.abs(p.bottle * 100 - base) > 1e-6) throw new Error('bad');
       if (typeof p.name !== 'string' || !(base > 0)) throw new Error('bad');
       var ladder = null;
       if (p.ladder) {
         var last = 1, lastPm = 0;
+        if (!Array.isArray(p.ladder.points)) throw new Error('bad');
         var points = p.ladder.points.map(function (s) {
+          if (!Number.isInteger(s.from)) throw new Error('bad');
           var pm = Math.round(s.pct * 10);
           if (!(s.from > last) || !(pm > lastPm) || pm >= 1000) throw new Error('bad');
           last = s.from; lastPm = pm;
@@ -38,16 +72,20 @@
         if (!points.length || !(cap > 0) || cap >= 1000) throw new Error('bad');
         ladder = { points: points, cap: BigInt(cap) };
       }
-      return { name: p.name, base: BigInt(base), ladder: ladder };
+      return { name: p.name, base: BigInt(base), ladder: ladder, showLitre: p.showLitre === true };
     });
   } catch (e) { products = []; }
 
-  if (!products.length) {
-    form.querySelectorAll('input,select,button').forEach(function (el) { el.disabled = true; });
-    result.classList.add('is-stale');
-    rCtx.textContent = 'الحاسبة مش متاحة دلوقتي، كلّمنا وهنبعتلك السعر.';
-    [rUnit, rTier, rSave, rTotal].forEach(function (el) { el.textContent = '—'; });
-    return;
+  if (!products.length) { unavailable(); return; }
+  controls.forEach(function (el) { el.disabled = false; });
+
+  // "Quantity price from N bottles": N is the lowest ladder threshold in the feed; no ladder, no line.
+  var ladderFrom = null;
+  products.forEach(function (p) { if (p.ladder && (ladderFrom === null || p.ladder.points[0].from < ladderFrom)) ladderFrom = p.ladder.points[0].from; });
+  if (ladderFrom !== null) {
+    $('fact-ladder-from').textContent = String(ladderFrom);
+    $('fact-ladder-unit').textContent = ladderFrom <= 10n ? 'عبوات' : 'عبوة';
+    $('fact-ladder').hidden = false;
   }
 
   // ---------- product hint + tips (customer copy, shipped separately from prices) ----------
@@ -192,6 +230,10 @@
     opts = opts || {};
     var product = products[select.selectedIndex] || products[0];
     if (renderCopy.shown !== product.name) { renderCopy(product); renderCopy.shown = product.name; }
+    // Volume-first presentation is a per-product flag (showLitre); totals always come from the bottle rate.
+    rLitreRow.hidden = !product.showLitre;
+    rBottleRow.classList.toggle('is-secondary', product.showLitre);
+    rUnitCur.textContent = product.showLitre ? 'جنيه / عبوة' : 'جنيه';
     var q = parseQty(qty.value);
 
     if (q.error) {
@@ -203,7 +245,7 @@
       weight.textContent = '';
       result.classList.add('is-stale');
       rCtx.textContent = 'صحّح عدد العبوات عشان نحسب السعر.';
-      [rUnit, rTier, rSave, rTotal].forEach(function (el) { el.textContent = '—'; });
+      [rUnit, rTier, rSave, rTotal, rLitre].forEach(function (el) { el.textContent = '—'; });
       minus.setAttribute('aria-disabled', 'false');
       if (!opts.silent) announce(HINTS[q.error], opts.now);
       return null;
@@ -225,13 +267,14 @@
     rCtx.appendChild(document.createTextNode(' عبوة'));
 
     rUnit.textContent = money(r.unit);
+    rLitre.textContent = product.showLitre ? money(r.unit * BOTTLES_PER_LITRE) : '';
     renderTier(r);
     rSave.textContent = money(r.save);
     rTotal.textContent = money(r.total);
     minus.setAttribute('aria-disabled', n <= 1 ? 'true' : 'false');
 
     if (!opts.silent) {
-      announce(product.name + '، ' + group(n) + ' عبوة. سعر العبوة ' + money(r.unit) + ' جنيه، ' +
+      announce(product.name + '، ' + group(n) + ' عبوة. ' + (product.showLitre ? 'سعر اللتر ' + money(r.unit * BOTTLES_PER_LITRE) + ' جنيه، ' : '') + 'سعر العبوة ' + money(r.unit) + ' جنيه، ' +
         tierString(r) + '. وفّرت ' + money(r.save) + ' جنيه. الإجمالي ' + money(r.total) + ' جنيه.', opts.now);
     }
     return r;
@@ -266,4 +309,6 @@
   select.selectedIndex = 0;
   qty.value = '1';
   update({ silent: true });
+  document.documentElement.setAttribute('data-prices', 'ready');
+  }
 })();

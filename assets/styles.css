@@ -241,6 +241,11 @@ select:focus-visible { outline-offset: 2px; border-color: var(--accent); }
 .result-ctx { margin: 0 0 2px; color: var(--ink-2); font-size: .95rem; font-weight: 600; overflow-wrap: anywhere; }
 .result-lead { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; padding-bottom: 14px; border-bottom: 1px dashed var(--line); }
 .r-label { font-weight: 800; font-size: 1.05rem; }
+/* Flagged products (showLitre): the volume price leads; the bottle price sits beneath it, smaller. */
+.result-litre { border-bottom: 0; padding-bottom: 2px; }
+#r-bottle-row.is-secondary { padding-top: 0; }
+#r-bottle-row.is-secondary .r-label { font-weight: 600; color: var(--ink-2); }
+#r-bottle-row.is-secondary .r-big { font-size: 1.6rem; }
 .r-big { color: var(--accent); font-weight: 800; font-size: clamp(2.4rem, 11vw, 3.4rem); line-height: 1.1; }
 .r-big .cur { font-size: 1.1rem; font-weight: 600; color: var(--accent); }
 .r-rows { margin: 10px 0 0; display: grid; gap: 2px; }
@@ -294,8 +299,7 @@ select:focus-visible { outline-offset: 2px; border-color: var(--accent); }
   .services li { font-size: .9rem; }
 }
 
-/* iOS: rapid taps on + / − were being read as a double-tap and zooming the page.
-   touch-action: manipulation stops the double-tap zoom; pinch zoom is untouched. */
+/* iOS: rapid taps on + / − were being read as a double-tap and zooming the page. touch-action: manipulation stops the double-tap zoom; pinch zoom is untouched. */
 button, select, input, .qty-box { touch-action: manipulation; }
 
 /* Keep every focusable field at 16px or more so iOS never zooms on focus. */
