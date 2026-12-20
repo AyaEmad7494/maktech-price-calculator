@@ -23,6 +23,15 @@
   // the markup, so a live feed can replace that one file later. A feed that fails any check below is
   // refused as a whole and the page asks the customer to get in touch instead of showing a wrong price.
   var PRICE_SOURCE = 'prices.json';
+  var OFFER_SOURCE = 'offer.json';
+  // Today's offer lives in one place: offer.json, next to prices.json. The page never invents one.
+  // Shape: {"format":1,"active":true,"pct":10,"condition":{"type":"minLitres","litres":1},
+  //         "endsAt":"2026-12-21T23:59:59+02:00"}
+  // condition.type is "all" (any order qualifies) or "minLitres" (the order must be at least that many
+  // litres; one litre = 2 bottles). endsAt is an instant with an offset; once it passes the offer is gone
+  // by itself. Leave it out for no deadline. A missing or broken offer file never breaks the page: the
+  // offer is simply not shown.
+  var offer = null;
   var FEED_FORMAT = 1;
   var BOTTLES_PER_LITRE = 0n;
   var controls = document.querySelectorAll('#calc-form input, #calc-form select, #calc-form button, #order input, #order button');
@@ -243,9 +252,42 @@
     var unit = roundDiv(product.base * keep, scale);          // per bottle, to the piastre
     return { unit: unit, total: total, save: full - total, tier: { pct: pctText(d), seg: segText(product.ladder, d.seg) } };
   }
-  function tierString(r) { return !r.tier ? TIER_BASE : r.tier.pct ? 'خصم الكمية ' + r.tier.pct + ' — ' + r.tier.seg : 'سعر الكمية — ' + r.tier.seg; }
+  // The lowest bottle price a product is allowed to reach on its own terms: the family's stated maximum
+  // discount for a percent ladder, the last volume rate for a litre ladder, and no discount at all for a
+  // product with no ladder (SG Resin). An offer is never allowed to go under this.
+  function floorUnit(product) {
+    var l = product.ladder;
+    if (!l) return product.base;
+    if (l.type === 'percent') return roundDiv(product.base * (1000n - l.cap), 1000n);
+    var pts = l.points;
+    return roundDiv(pts[pts.length - 1].rate, BOTTLES_PER_LITRE);
+  }
+  // Today's offer, applied per line. The customer gets the better of the two, never both added together:
+  // the line price is max(offer, quantity tier), so whichever leaves the lower bottle price wins.
+  // TO MAKE THEM STACK: replace the `offUnit >= r.unit` test below with a combined calculation
+  // (apply offer.pm to the already-tiered price, then re-check the floor).
+  function withOffer(product, n, r) {
+    if (!offer) return r;
+    var N = BigInt(n);
+    if (N < offer.minBottles) return r;
+    var offUnit = roundDiv(product.base * (1000n - offer.pm), 1000n);
+    var floor = floorUnit(product);
+    if (offUnit < floor) offUnit = floor;      // never below the product's own floor
+    if (offUnit >= r.unit) { r.offerSeen = true; return r; }   // tier wins (or ties): unchanged
+    return { unit: offUnit, total: offUnit * N, save: product.base * N - offUnit * N, tier: r.tier, offer: true, offerSeen: true };
+  }
+  function tierString(r) {
+    if (r.offer) return 'عرض اليوم ' + offer.pctText;
+    return !r.tier ? TIER_BASE : r.tier.pct ? 'خصم الكمية ' + r.tier.pct + ' — ' + r.tier.seg : 'سعر الكمية — ' + r.tier.seg;
+  }
   function renderTier(r) {
     rTier.textContent = '';
+    if (r.offer) {
+      var opct = document.createElement('bdi'); opct.dir = 'ltr'; opct.textContent = offer.pctText;
+      rTier.appendChild(document.createTextNode('عرض اليوم '));
+      rTier.appendChild(opct);
+      return;
+    }
     if (!r.tier || !r.tier.pct) { rTier.textContent = tierString(r); return; }
     var pct = document.createElement('bdi'); pct.dir = 'ltr'; pct.textContent = r.tier.pct;
     rTier.appendChild(document.createTextNode('خصم الكمية '));
@@ -286,7 +328,7 @@
       return null;
     }
 
-    var n = q.value, r = compute(product, n);
+    var n = q.value, r = withOffer(product, n, compute(product, n));
     current = { n: n, product: product, r: r };
     qty.removeAttribute('aria-invalid');
     qtyBox.classList.remove('is-invalid');
@@ -368,16 +410,24 @@
     return m ? '0' + m[1] : null;
   }
   function kilos(n) { var N = BigInt(n); return group(N / 2n) + (N % 2n ? '.5' : ''); }
+  // The offer line is added only when an offer is live and the order qualifies, so an order with no
+  // offer reads exactly as it did before.
+  function offerLine(r) {
+    if (!offer || !r.offerSeen) return null;
+    return 'عرض اليوم: ' + offer.pctText + (r.offer ? '' : ' (خصم الكمية أعلى)');
+  }
   function orderMessage(c, name, phone) {
-    return [
+    var lines = [
       'طلب من صفحة أسعار MakTech 3D',
       'الصنف: ' + c.product.name,
       'عدد العبوات: ' + group(c.n) + ' عبوة (' + kilos(c.n) + ' كيلو)',
       'سعر العبوة: ' + money(c.r.unit) + ' جنيه',
-      'الإجمالي: ' + money(c.r.total) + ' جنيه',
-      'الاسم: ' + name,
-      'رقم الموبايل: ' + phone
-    ].join('\n');
+      'الإجمالي: ' + money(c.r.total) + ' جنيه'
+    ];
+    var ol = offerLine(c.r);
+    if (ol) lines.push(ol);
+    lines.push('الاسم: ' + name, 'رقم الموبايل: ' + phone);
+    return lines.join('\n');
   }
   orderToggle.addEventListener('click', function () {
     var open = orderForm.hidden;
@@ -418,7 +468,7 @@
     orderStatus.className = 'order-status' + (kind ? ' is-' + kind : '');
   }
   function orderFields(c, name, phone) {
-    return {
+    var f = {
       access_key: WEB3FORMS_KEY,
       subject: 'طلب جديد من صفحة أسعار MakTech 3D: ' + c.product.name,
       from_name: 'MakTech 3D - صفحة الأسعار',
@@ -426,11 +476,14 @@
       'عدد العبوات / Bottles': group(c.n) + ' عبوة',
       'الوزن / Weight': kilos(c.n) + ' كيلو',
       'سعر العبوة / Unit price': money(c.r.unit) + ' جنيه',
-      'الإجمالي / Total': money(c.r.total) + ' جنيه',
-      'الاسم / Name': name,
-      'رقم الموبايل / Phone': phone,
-      botcheck: ''
+      'الإجمالي / Total': money(c.r.total) + ' جنيه'
     };
+    var ol = offerLine(c.r);
+    if (ol) f['عرض اليوم / Offer'] = ol.replace('عرض اليوم: ', '');
+    f['الاسم / Name'] = name;
+    f['رقم الموبايل / Phone'] = phone;
+    f.botcheck = '';
+    return f;
   }
   if (emailBtn) {
     emailBtn.addEventListener('click', function () {
@@ -473,6 +526,53 @@
       });
     });
   }
+
+  // ---------- today's offer ----------
+  var offerCard = $('offer-card');
+  function condText(c) {
+    if (c.type === 'all') return 'على أي طلب';
+    var l = c.litres;
+    var word = l === 1 ? 'لتر واحد' : l === 2 ? 'لترين' : String(l) + ' لتر';
+    return 'على أي طلب من ' + word + ' أو أكتر';
+  }
+  function endsText(ts) {
+    try {
+      return 'العرض لحد ' + new Intl.DateTimeFormat('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', timeZone: 'Africa/Cairo' }).format(new Date(ts));
+    } catch (e) { return ''; }
+  }
+  function readOffer(feed) {
+    if (!feed || feed.format !== 1 || feed.active !== true) return null;
+    if (typeof feed.pct !== 'number' || !isFinite(feed.pct)) return null;
+    var pm = Math.round(feed.pct * 10);
+    if (!(pm > 0) || pm >= 1000) return null;
+    var c = feed.condition && typeof feed.condition === 'object' ? feed.condition : { type: 'all' };
+    var minBottles = 0n;
+    if (c.type === 'minLitres') {
+      if (typeof c.litres !== 'number' || !isFinite(c.litres) || !(c.litres > 0)) return null;
+      minBottles = BigInt(Math.ceil(c.litres * Number(BOTTLES_PER_LITRE)));
+    } else if (c.type !== 'all') return null;
+    var endsAt = null, ends = '';
+    if (feed.endsAt != null) {
+      endsAt = Date.parse(String(feed.endsAt));
+      if (!isFinite(endsAt)) return null;
+      if (Date.now() > endsAt) return null;    // deadline passed: no offer
+      ends = endsText(endsAt);
+    }
+    return { pm: BigInt(pm), pctText: pctText({ num: BigInt(pm), den: 1n }), minBottles: minBottles, condText: condText(c), ends: ends };
+  }
+  function renderOffer() {
+    if (!offerCard) return;
+    offerCard.hidden = !offer;
+    if (!offer) return;
+    $('offer-pct').textContent = offer.pctText;
+    $('offer-cond').textContent = offer.condText;
+    $('offer-ends').hidden = !offer.ends;
+    $('offer-ends').textContent = offer.ends;
+  }
+  fetch(OFFER_SOURCE, { cache: 'no-cache', credentials: 'same-origin' })
+    .then(function (res) { if (!res.ok) throw new Error('http'); return res.json(); })
+    .then(function (feed) { offer = readOffer(feed); }, function () { offer = null; })
+    .then(function () { renderOffer(); update({ silent: true }); });
 
   select.selectedIndex = 0;
   qty.value = '1';

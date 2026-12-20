@@ -55,9 +55,10 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
   display: grid;
   gap: 16px;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-areas: "hero" "calc" "result" "order" "facts" "services";
+  grid-template-areas: "hero" "offer" "calc" "result" "order" "facts" "services";
 }
 .hero { grid-area: hero; }
+.offer-card { grid-area: offer; }
 .calc { grid-area: calc; }
 .result { grid-area: result; }
 .order { grid-area: order; }
@@ -72,6 +73,7 @@ svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round
     /* RTL grid: the first column is on the right. */
     grid-template-columns: minmax(0, 500px) minmax(0, 1fr);
     grid-template-areas:
+      "offer hero"
       "calc hero"
       "result hero"
       "order hero"
@@ -355,3 +357,24 @@ select { font-size: max(16px, 1.05rem); }
 .order-status.is-ok { color: #17633c; border-color: rgba(29, 122, 74, .35); background: #f2faf5; }
 .order-status.is-err { color: var(--danger); border-color: rgba(190, 60, 40, .3); background: #fff8f6; }
 .order-status.is-wait { color: var(--ink-2); }
+
+/* ---------- today's offer ---------- */
+.offer-card {
+  padding: 16px 20px 18px;
+  display: grid;
+  gap: 4px;
+  background: linear-gradient(180deg, #fffdf3 0%, #fff7e0 100%);
+  border: 1.5px solid rgba(242, 210, 27, .75);
+  box-shadow: var(--shadow-soft);
+}
+.offer-kicker { margin: 0; font-size: .95rem; font-weight: 800; color: var(--accent-strong); }
+.offer-head { margin: 0; display: flex; align-items: baseline; gap: 8px; line-height: 1.1; }
+.offer-head .num { font-size: 2.1rem; font-weight: 800; color: var(--accent-strong); }
+.offer-off { font-size: 1.05rem; font-weight: 700; color: var(--ink-2); }
+.offer-line { margin: 0; font-size: .98rem; color: var(--ink-2); }
+.offer-note { font-size: .9rem; opacity: .92; }
+.offer-ends { margin: 4px 0 0; font-size: .95rem; font-weight: 700; color: var(--accent-strong); }
+@media (min-width: 960px) {
+  .offer-card { padding: 20px 24px 22px; }
+  .offer-head .num { font-size: 2.6rem; }
+}
