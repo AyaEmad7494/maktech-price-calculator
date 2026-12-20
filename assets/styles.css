@@ -344,3 +344,14 @@ select { font-size: max(16px, 1.05rem); }
 }
 .btn-email:hover { border-color: #d6c4aa; }
 .btn-email:focus-visible { outline: 3px solid var(--accent-strong); outline-offset: 2px; }
+
+/* ---------- order: send status ---------- */
+.order-status {
+  margin: 0; padding: 10px 14px; border-radius: var(--radius-sm);
+  border: 1.5px solid var(--line); background: #fffdf9;
+  font-size: .98rem; font-weight: 700; line-height: 1.55;
+}
+.order-status[hidden] { display: none; }
+.order-status.is-ok { color: #17633c; border-color: rgba(29, 122, 74, .35); background: #f2faf5; }
+.order-status.is-err { color: var(--danger); border-color: rgba(190, 60, 40, .3); background: #fff8f6; }
+.order-status.is-wait { color: var(--ink-2); }

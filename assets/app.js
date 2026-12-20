@@ -336,35 +336,12 @@
   });
 
   resetBtn.addEventListener('click', function () {
-    // ---------- order: email fallback ----------
-  // No relay service and no account: opens the customer's own mail app with the same order text.
-  // Nothing is stored on the page; the message leaves only when the customer presses send in their mail app.
-  var EMAIL_TO = 'ayaemad.nkg@gmail.com';
-  var emailBtn = $('order-email');
-  if (emailBtn) {
-    emailBtn.addEventListener('click', function () {
-      var c = update({ silent: true }) && current;
-      var name = orderName.value.replace(/\s+/g, ' ').trim();
-      var phone = egyptMobile(orderPhone.value);
-      setErr('qty', null, !c);
-      setErr('name', orderName, !name);
-      setErr('phone', orderPhone, !phone);
-      if (!c || !name || !phone) {
-        announce([!c && ORDER_HINTS.qty, !name && ORDER_HINTS.name, !phone && ORDER_HINTS.phone].filter(Boolean).join(' '), true);
-        if (!c) qty.focus(); else if (!name) orderName.focus(); else orderPhone.focus();
-        return;
-      }
-      var subject = 'طلب من صفحة أسعار MakTech 3D — ' + c.product.name;
-      window.location.href = 'mailto:' + EMAIL_TO + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(orderMessage(c, name, phone));
-    });
-  }
-
-  select.selectedIndex = 0;
+    select.selectedIndex = 0;
     qty.value = '1';
-    if (typeof orderName !== 'undefined') {
-      orderName.value = ''; orderPhone.value = '';
-      ['name', 'phone', 'qty'].forEach(function (k) { setErr(k, k === 'name' ? orderName : k === 'phone' ? orderPhone : null, false); });
-    }
+    orderName.value = '';
+    orderPhone.value = '';
+    ['name', 'phone', 'qty'].forEach(function (k) { setErr(k, k === 'name' ? orderName : k === 'phone' ? orderPhone : null, false); });
+    setStatus('', '');
     update({ now: true });
   });
 
@@ -427,6 +404,75 @@
     var w = window.open(url, '_blank');
     if (w) try { w.opener = null; } catch (err) { /* cross-origin: nothing to clear */ }
   });
+
+  // ---------- order: send by email ----------
+  // The order leaves the customer's browser straight to Web3Forms, which emails it to MakTech's inbox.
+  // Nothing is stored on this page and nothing is kept in the browser: the name and phone live only in
+  // the two inputs and are cleared once the order is on its way.
+  var WEB3FORMS_KEY = '484909fb-69d3-4f60-83f0-0abda3816ab3';
+  var emailBtn = $('order-email'), orderStatus = $('order-status'), sending = false;
+  function setStatus(kind, text) {
+    if (!orderStatus) return;
+    orderStatus.hidden = !text;
+    orderStatus.textContent = text || '';
+    orderStatus.className = 'order-status' + (kind ? ' is-' + kind : '');
+  }
+  function orderFields(c, name, phone) {
+    return {
+      access_key: WEB3FORMS_KEY,
+      subject: 'طلب جديد من صفحة أسعار MakTech 3D: ' + c.product.name,
+      from_name: 'MakTech 3D - صفحة الأسعار',
+      'الصنف / Product': c.product.name,
+      'عدد العبوات / Bottles': group(c.n) + ' عبوة',
+      'الوزن / Weight': kilos(c.n) + ' كيلو',
+      'سعر العبوة / Unit price': money(c.r.unit) + ' جنيه',
+      'الإجمالي / Total': money(c.r.total) + ' جنيه',
+      'الاسم / Name': name,
+      'رقم الموبايل / Phone': phone,
+      botcheck: ''
+    };
+  }
+  if (emailBtn) {
+    emailBtn.addEventListener('click', function () {
+      if (sending) return;
+      var c = update({ silent: true }) && current;
+      var name = orderName.value.replace(/\s+/g, ' ').trim();
+      var phone = egyptMobile(orderPhone.value);
+      setErr('qty', null, !c);
+      setErr('name', orderName, !name);
+      setErr('phone', orderPhone, !phone);
+      if (!c || !name || !phone) {
+        setStatus('', '');
+        announce([!c && ORDER_HINTS.qty, !name && ORDER_HINTS.name, !phone && ORDER_HINTS.phone].filter(Boolean).join(' '), true);
+        if (!c) qty.focus(); else if (!name) orderName.focus(); else orderPhone.focus();
+        return;
+      }
+      sending = true;
+      emailBtn.disabled = true;
+      setStatus('wait', 'بنبعت طلبك…');
+      fetch('https://api.web3forms.com/submit', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+        body: JSON.stringify(orderFields(c, name, phone))
+      }).then(function (res) {
+        return res.json().then(function (json) { return { ok: res.ok, json: json }; }, function () { return { ok: false, json: null }; });
+      }).then(function (out) {
+        if (!out.ok || !out.json || out.json.success !== true) throw new Error('send');
+        sending = false;
+        emailBtn.disabled = false;
+        orderName.value = '';
+        orderPhone.value = '';
+        setErr('name', orderName, false);
+        setErr('phone', orderPhone, false);
+        setStatus('ok', 'وصلنا طلبك، وهنكلمك على رقمك. شكراً!');
+        announce('وصلنا طلبك.', true);
+      }).catch(function () {
+        sending = false;
+        emailBtn.disabled = false;
+        setStatus('err', 'مقدرناش نبعت الطلب دلوقتي. جرّب تاني بعد شوية أو كمّل على واتساب.');
+      });
+    });
+  }
 
   select.selectedIndex = 0;
   qty.value = '1';
