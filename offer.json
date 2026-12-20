@@ -1,0 +1,7 @@
+{
+  "format": 1,
+  "active": true,
+  "pct": 10,
+  "condition": { "type": "minLitres", "litres": 1 },
+  "endsAt": "2026-12-21T23:59:59+02:00"
+}
