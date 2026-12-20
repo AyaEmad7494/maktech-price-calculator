@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self' https://api.web3forms.com; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#faf5ec">
@@ -99,8 +99,9 @@
         كمّل على واتساب
       </button>
       <p class="r-note">هيفتح واتساب برسالة الطلب جاهزة، ومحدش هيستلمها غير لما تدوس إرسال بنفسك. الاسم والرقم مش بيتحفظوا على الصفحة.</p>
-      <button type="button" class="btn-email" id="order-email">مفيش واتساب؟ ابعته على الميل</button>
-      <p class="r-note">هيفتح تطبيق الميل على جهازك برسالة الطلب جاهزة، ومحدش هيستلمها غير لما تدوس إرسال.</p>
+      <button type="button" class="btn-email" id="order-email">مفيش واتساب؟ ابعت الطلب على الميل</button>
+      <p class="r-note">الطلب هيوصل على ميل MakTech 3D على طول، من غير ما تفتح تطبيق الميل. الاسم والرقم مش بيتحفظوا على الصفحة.</p>
+      <p class="order-status" id="order-status" role="status" hidden></p>
     </form>
 
   </section>
