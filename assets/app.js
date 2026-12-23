@@ -134,19 +134,54 @@
     if (last < text.length) el.appendChild(document.createTextNode(text.slice(last)));
   }
   // Only what exists is rendered: no hint → no hint element; no tips → no list.
+  // ---------- product photo (real bottle photos only, mapped in #product-images) ----------
+  // A product with no photo in the map shows no picture at all: never a stand-in bottle.
+  var imageByName = {};
+  try {
+    var imgMap = JSON.parse($('product-images').textContent);
+    Object.keys(imgMap).forEach(function (k) {
+      var v = imgMap[k];
+      if (v && typeof v.src === 'string' && /^assets\/products\/[a-z0-9-]+\.(webp|jpg|png)$/.test(v.src)) imageByName[k] = { src: v.src, alt: typeof v.alt === 'string' ? v.alt : '' };
+    });
+  } catch (e) { imageByName = {}; }
+  // Warm the browser cache once the page is idle, so switching products shows the photo at once.
+  var preloaded = false;
+  function preloadImages() {
+    if (preloaded) return; preloaded = true;
+    Object.keys(imageByName).forEach(function (k) { var i = new Image(); i.decoding = 'async'; i.src = imageByName[k].src; });
+  }
+
   function renderCopy(product) {
-    ['product-hint', 'product-tips'].forEach(function (id) { var old = $(id); if (old) old.parentNode.removeChild(old); });
+    ['product-show', 'product-hint', 'product-tips'].forEach(function (id) { var old = $(id); if (old) old.parentNode.removeChild(old); });
     var c = copyByName[product.name] || { hint: '', tips: [] };
     var described = [];
+    var photo = imageByName[product.name];
+    var host = productField, show = null;
+    if (photo) {
+      show = document.createElement('div'); show.className = 'product-show'; show.id = 'product-show';
+      var fig = document.createElement('figure'); fig.className = 'product-photo';
+      var img = document.createElement('img');
+      img.width = 300; img.height = 588; img.decoding = 'async';
+      img.alt = photo.alt || ('عبوة ' + product.name);
+      img.addEventListener('load', function () { fig.classList.add('is-ready'); });
+      img.addEventListener('error', function () { if (show.parentNode) show.classList.add('no-photo'); });
+      img.src = photo.src;
+      if (img.complete && img.naturalWidth) fig.classList.add('is-ready');
+      fig.appendChild(img); show.appendChild(fig);
+      host = document.createElement('div'); host.className = 'product-text'; show.appendChild(host);
+      productField.appendChild(show);
+      preloadImages();
+    }
     if (c.hint) {
       var p = document.createElement('p'); p.className = 'product-hint'; p.id = 'product-hint';
-      fillMixed(p, c.hint); productField.appendChild(p); described.push('product-hint');
+      fillMixed(p, c.hint); host.appendChild(p); described.push('product-hint');
     }
     if (c.tips.length) {
       var ul = document.createElement('ul'); ul.className = 'product-tips'; ul.id = 'product-tips';
       c.tips.forEach(function (t) { var li = document.createElement('li'); fillMixed(li, t); ul.appendChild(li); });
-      productField.appendChild(ul); described.push('product-tips');
+      host.appendChild(ul); described.push('product-tips');
     }
+    if (show && !described.length) show.classList.add('photo-only');
     if (described.length) select.setAttribute('aria-describedby', described.join(' ')); else select.removeAttribute('aria-describedby');
   }
 
