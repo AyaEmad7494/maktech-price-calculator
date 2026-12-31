@@ -61,11 +61,18 @@
     BOTTLES_PER_LITRE = BigInt(feed.bottlesPerLitre);
     var names = {};
     products = feed.products.map(function (p) {
-      if (!p || typeof p.name !== 'string' || !p.name.trim() || names[p.name] || typeof p.bottle !== 'number' || !isFinite(p.bottle)) throw new Error('bad');
+      if (!p || typeof p.name !== 'string' || !p.name.trim() || names[p.name]) throw new Error('bad');
       names[p.name] = true;
-      var base = Math.round(p.bottle * 100);
-      if (Math.abs(p.bottle * 100 - base) > 1e-6) throw new Error('bad');
-      if (typeof p.name !== 'string' || !(base > 0)) throw new Error('bad');
+      // The feed is written per litre, the way she prices it. A bottle is half a litre, so the bottle price
+      // (the unit that is sold and shown on top) is half the litre price, rounded to the piastre.
+      // A feed that still carries "bottle" (the half-litre price) is read as twice that, so the two files can
+      // land a minute apart without the page breaking in between.
+      var perLitre = typeof p.perLitre === 'number' ? p.perLitre : (typeof p.bottle === 'number' ? p.bottle * Number(BOTTLES_PER_LITRE) : null);
+      if (typeof perLitre !== 'number' || !isFinite(perLitre)) throw new Error('bad');
+      var litreP = Math.round(perLitre * 100);
+      if (Math.abs(perLitre * 100 - litreP) > 1e-6 || !(litreP > 0)) throw new Error('bad');
+      var base = roundDiv(BigInt(litreP), BOTTLES_PER_LITRE);
+      if (!(base > 0n)) throw new Error('bad');
       var ladder = null;
       if (p.ladder && p.ladder.type === 'litreRate') {
         // Volume rate for every bottle in the order: starts at the normal price, never rises.
@@ -79,7 +86,7 @@
           prevFrom = f; prevRate = r;
           return { from: f, rate: r };
         });
-        if (rpts[0].from !== 1n || rpts[0].rate !== BigInt(base) * BOTTLES_PER_LITRE) throw new Error('bad');
+        if (rpts[0].from !== 1n || rpts[0].rate !== BigInt(litreP)) throw new Error('bad');
         ladder = { type: 'litreRate', points: rpts };
       } else if (p.ladder) {
         if (p.ladder.type !== 'percent') throw new Error('bad');
@@ -96,7 +103,7 @@
         if (!points.length || !(cap > 0) || cap >= 1000) throw new Error('bad');
         ladder = { type: 'percent', points: points, cap: BigInt(cap) };
       }
-      return { name: p.name, base: BigInt(base), ladder: ladder, showLitre: p.showLitre === true };
+      return { name: p.name, base: base, ladder: ladder };
     });
   } catch (e) { products = []; }
 
@@ -342,10 +349,11 @@
     opts = opts || {};
     var product = products[select.selectedIndex] || products[0];
     if (renderCopy.shown !== product.name) { renderCopy(product); renderFact(product); renderCopy.shown = product.name; }
-    // Volume-first presentation is a per-product flag (showLitre); totals always come from the bottle rate.
-    rLitreRow.hidden = !product.showLitre;
-    rBottleRow.classList.toggle('is-secondary', product.showLitre);
-    rUnitCur.textContent = product.showLitre ? 'جنيه / عبوة' : 'جنيه';
+    // Every product leads with the half-litre price (the bottle that is sold) and carries the litre price
+    // beneath it. Totals always come from the half-litre (bottle) rate.
+    rLitreRow.hidden = false;
+    rBottleRow.classList.remove('is-secondary');
+    rUnitCur.textContent = 'جنيه';
     var q = parseQty(qty.value);
 
     if (q.error) {
@@ -379,14 +387,14 @@
     rCtx.appendChild(document.createTextNode(' عبوة'));
 
     rUnit.textContent = money(r.unit);
-    rLitre.textContent = product.showLitre ? money(r.unit * BOTTLES_PER_LITRE) : '';
+    rLitre.textContent = money(r.unit * BOTTLES_PER_LITRE);
     renderTier(r);
     rSave.textContent = money(r.save);
     rTotal.textContent = money(r.total);
     minus.setAttribute('aria-disabled', n <= 1 ? 'true' : 'false');
 
     if (!opts.silent) {
-      announce(product.name + '، ' + group(n) + ' عبوة. ' + (product.showLitre ? 'سعر اللتر ' + money(r.unit * BOTTLES_PER_LITRE) + ' جنيه، ' : '') + 'سعر العبوة ' + money(r.unit) + ' جنيه، ' +
+      announce(product.name + '، ' + group(n) + ' عبوة. سعر النص لتر ' + money(r.unit) + ' جنيه، سعر اللتر ' + money(r.unit * BOTTLES_PER_LITRE) + ' جنيه، ' +
         tierString(r) + '. وفّرت ' + money(r.save) + ' جنيه. الإجمالي ' + money(r.total) + ' جنيه.', opts.now);
     }
     return r;
