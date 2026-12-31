@@ -5,7 +5,7 @@
   "products": [
     {
       "name": "Standard High Clear",
-      "bottle": 1000,
+      "perLitre": 2000,
       "ladder": {
         "type": "percent",
         "points": [
@@ -23,12 +23,11 @@
           }
         ],
         "max": 20
-      },
-      "showLitre": false
+      }
     },
     {
       "name": "Standard Grey",
-      "bottle": 1000,
+      "perLitre": 2000,
       "ladder": {
         "type": "percent",
         "points": [
@@ -46,12 +45,11 @@
           }
         ],
         "max": 20
-      },
-      "showLitre": false
+      }
     },
     {
       "name": "Standard White",
-      "bottle": 1000,
+      "perLitre": 2000,
       "ladder": {
         "type": "percent",
         "points": [
@@ -69,12 +67,11 @@
           }
         ],
         "max": 20
-      },
-      "showLitre": false
+      }
     },
     {
       "name": "Standard Almond",
-      "bottle": 1000,
+      "perLitre": 2000,
       "ladder": {
         "type": "percent",
         "points": [
@@ -92,12 +89,11 @@
           }
         ],
         "max": 20
-      },
-      "showLitre": false
+      }
     },
     {
       "name": "Standard Skin",
-      "bottle": 1000,
+      "perLitre": 2000,
       "ladder": {
         "type": "percent",
         "points": [
@@ -115,12 +111,11 @@
           }
         ],
         "max": 20
-      },
-      "showLitre": false
+      }
     },
     {
       "name": "Temp Crown & Bridge A2",
-      "bottle": 4000,
+      "perLitre": 8000,
       "ladder": {
         "type": "litreRate",
         "points": [
@@ -141,12 +136,11 @@
             "perLitre": 5800
           }
         ]
-      },
-      "showLitre": true
+      }
     },
     {
       "name": "Temp Crown & Bridge A1",
-      "bottle": 4000,
+      "perLitre": 8000,
       "ladder": {
         "type": "litreRate",
         "points": [
@@ -167,12 +161,11 @@
             "perLitre": 5800
           }
         ]
-      },
-      "showLitre": true
+      }
     },
     {
       "name": "Temp Crown & Bridge A0",
-      "bottle": 4000,
+      "perLitre": 8000,
       "ladder": {
         "type": "litreRate",
         "points": [
@@ -193,13 +186,11 @@
             "perLitre": 5800
           }
         ]
-      },
-      "showLitre": true
+      }
     },
     {
       "name": "SG Resin",
-      "bottle": 2750,
-      "showLitre": false,
+      "perLitre": 5500,
       "maxDiscount": {
         "pct": 5,
         "perLitre": 5225,
@@ -208,8 +199,7 @@
     },
     {
       "name": "Orthodontic HD",
-      "bottle": 1500,
-      "showLitre": false,
+      "perLitre": 3000,
       "ladder": {
         "type": "percent",
         "points": [
@@ -231,8 +221,7 @@
     },
     {
       "name": "Nano Grey",
-      "bottle": 900,
-      "showLitre": false,
+      "perLitre": 1800,
       "ladder": {
         "type": "percent",
         "points": [
@@ -254,8 +243,7 @@
     },
     {
       "name": "Nano White",
-      "bottle": 900,
-      "showLitre": false,
+      "perLitre": 1800,
       "ladder": {
         "type": "percent",
         "points": [
@@ -277,8 +265,7 @@
     },
     {
       "name": "Nano Skin",
-      "bottle": 900,
-      "showLitre": false,
+      "perLitre": 1800,
       "ladder": {
         "type": "percent",
         "points": [
@@ -300,8 +287,7 @@
     },
     {
       "name": "ProtoForm White",
-      "bottle": 1500,
-      "showLitre": true,
+      "perLitre": 3000,
       "ladder": {
         "type": "litreRate",
         "points": [
@@ -322,8 +308,7 @@
     },
     {
       "name": "ProtoForm Grey",
-      "bottle": 1500,
-      "showLitre": true,
+      "perLitre": 3000,
       "ladder": {
         "type": "litreRate",
         "points": [
@@ -344,8 +329,7 @@
     },
     {
       "name": "ProtoForm Black",
-      "bottle": 1500,
-      "showLitre": true,
+      "perLitre": 3000,
       "ladder": {
         "type": "litreRate",
         "points": [
@@ -366,8 +350,7 @@
     },
     {
       "name": "ProtoForm Skin",
-      "bottle": 1500,
-      "showLitre": true,
+      "perLitre": 3000,
       "ladder": {
         "type": "litreRate",
         "points": [
@@ -388,8 +371,7 @@
     },
     {
       "name": "ABS Black",
-      "bottle": 1250,
-      "showLitre": false,
+      "perLitre": 2500,
       "ladder": {
         "type": "percent",
         "points": [
@@ -411,8 +393,7 @@
     },
     {
       "name": "ABS High Clear",
-      "bottle": 1250,
-      "showLitre": false,
+      "perLitre": 2500,
       "ladder": {
         "type": "percent",
         "points": [
@@ -434,8 +415,7 @@
     },
     {
       "name": "ABS White",
-      "bottle": 1250,
-      "showLitre": false,
+      "perLitre": 2500,
       "ladder": {
         "type": "percent",
         "points": [
@@ -457,8 +437,7 @@
     },
     {
       "name": "Elastic Clear",
-      "bottle": 3250,
-      "showLitre": false,
+      "perLitre": 6500,
       "ladder": {
         "type": "percent",
         "points": [
@@ -480,8 +459,7 @@
     },
     {
       "name": "Elastic White",
-      "bottle": 3250,
-      "showLitre": false,
+      "perLitre": 6500,
       "ladder": {
         "type": "percent",
         "points": [
@@ -503,8 +481,7 @@
     },
     {
       "name": "Crystal Resin",
-      "bottle": 3500,
-      "showLitre": false,
+      "perLitre": 7000,
       "ladder": {
         "type": "percent",
         "points": [
@@ -526,7 +503,7 @@
     },
     {
       "name": "Splint",
-      "bottle": 3500,
+      "perLitre": 7000,
       "ladder": {
         "type": "litreRate",
         "points": [
@@ -543,8 +520,7 @@
             "perLitre": 5500
           }
         ]
-      },
-      "showLitre": true
+      }
     }
   ]
 }
